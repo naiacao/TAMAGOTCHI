@@ -41,7 +41,7 @@ public class Ranking extends JDialog {
 		JPanel panelTabla = new JPanel(new BorderLayout());
 		
 		//Añadir la imagen del podio
-		ImageIcon imagenPodio = new ImageIcon("fotos/podio.png");
+		ImageIcon imagenPodio = new ImageIcon("resources/images/fotos/podio.png");
 		JLabel labelImagen = new JLabel("");
 		labelImagen.setIcon(imagenPodio); 
 		labelImagen.setHorizontalAlignment(SwingConstants.CENTER);

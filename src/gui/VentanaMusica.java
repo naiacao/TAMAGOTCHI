@@ -15,6 +15,8 @@ import domain.Musica;
 
 public class VentanaMusica extends JDialog {
 
+	private static final long serialVersionUID = 1L;
+
 	public VentanaMusica(JFrame ventanaPadre, Musica musica) {
 		// TODO Auto-generated constructor stub
 		super(ventanaPadre, "Volumen", true); //el true para bloquear la vetnana de atras

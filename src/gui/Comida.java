@@ -113,7 +113,7 @@ public class Comida extends JFrame {
 			boton.setFocusable(false);
 			
 			
-			ImageIcon ft = new ImageIcon("comida/" + comida + ".png");
+			ImageIcon ft = new ImageIcon("resources/images/comida/" + comida + ".png");
 			java.awt.Image ftBien = ft.getImage().getScaledInstance(24, 24, java.awt.Image.SCALE_SMOOTH); //esta linea esta hecha con IA Gemini
 			boton.setIcon(new ImageIcon(ftBien));
 			

@@ -113,7 +113,7 @@ public class Percha extends JFrame {
             boton.setFocusPainted(false); //mirar un poco esto
             if (i< gorros.length) {
             	final String nombre = gorros[i];
-                ImageIcon ic = new ImageIcon("gorros/" + nombre + ".png");
+                ImageIcon ic = new ImageIcon("resources/images/gorros/" + nombre + ".png");
                 if (ic.getIconWidth() > 0) {
                     // miniatura manteniendo proporcion
                     double f = Math.min(60.0 / ic.getIconWidth(), 60.0 / ic.getIconHeight());
@@ -187,7 +187,7 @@ public class Percha extends JFrame {
 
      // capa 2: el gorro, centrado y apoyado sobre la cabeza
         if (gorroActual != null) {
-            ImageIcon gorro = new ImageIcon("gorros/" + gorroActual + ".png");
+            ImageIcon gorro = new ImageIcon("resources/images/gorros/" + gorroActual + ".png");
             if (gorro.getIconWidth() > 0) {
                 int gw = (int) (w * ANCHO_GORRO);
                 int gh = gorro.getIconHeight() * gw / gorro.getIconWidth(); // mantiene proporcion

@@ -52,7 +52,7 @@ public class PrimeraVentana extends JFrame {
 		
 		//AÑADIR LA FOTO
 		JLabel labelTitulo = new JLabel("");
-		ImageIcon icono = new ImageIcon("fotos/logotipo.png");
+		ImageIcon icono = new ImageIcon("resources/images/fotos/logotipo.png");
 		Image imagen = icono.getImage().getScaledInstance(390, 160, Image.SCALE_SMOOTH); //Para poder darle el tamaño adecuado
 		labelTitulo.setIcon(new ImageIcon(imagen));
 		panelTitulo.add(labelTitulo);
@@ -120,14 +120,14 @@ public class PrimeraVentana extends JFrame {
 		//FOTO DE LA IZQUIERDA USERNAME
 		JLabel fotoUsername = new JLabel();
 		fotoUsername.setIcon(new ImageIcon(
-		        new ImageIcon("fotos/usuario.png").getImage().getScaledInstance(45, 45, Image.SCALE_SMOOTH)));
+		        new ImageIcon("resources/images/fotos/usuario.png").getImage().getScaledInstance(45, 45, Image.SCALE_SMOOTH)));
 		panelUsername.add(fotoUsername, BorderLayout.WEST);
 		fotoUsername.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 15));
 		
 		//LA FOTO DE LA IZQUIERDA
 		JLabel foto = new JLabel();
 		foto.setIcon(new ImageIcon(
-		        new ImageIcon("fotos/candado.png").getImage().getScaledInstance(45, 45, Image.SCALE_SMOOTH)));
+		        new ImageIcon("resources/images/fotos/candado.png").getImage().getScaledInstance(45, 45, Image.SCALE_SMOOTH)));
 		panelContraseña.add(foto, BorderLayout.WEST);
 		foto.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 15)); //Borde entre foto y password
 		

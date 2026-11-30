@@ -85,7 +85,7 @@ public class EstadoMascota {
 
 	/** Devuelve la mascota (con gorro si lo hay) escalada para caber en anchoMax x altoMax. */
 	public static ImageIcon componerMascota(int anchoMax, int altoMax) {
-		ImageIcon base = new ImageIcon("fotos/" + nombreArchivoColor(color) + ".png");
+		ImageIcon base = new ImageIcon("resources/images/fotos/" + nombreArchivoColor(color) + ".png");
 		if (base.getIconWidth() <= 0) return null;
 
 		int w = base.getIconWidth();
@@ -98,7 +98,7 @@ public class EstadoMascota {
 		g.drawImage(base.getImage(), 0, margen, null);
 
 		if (gorro != null) {
-			ImageIcon ig = new ImageIcon("gorros/" + gorro + ".png");
+			ImageIcon ig = new ImageIcon("resources/images/gorros/" + gorro + ".png");
 			if (ig.getIconWidth() > 0) {
 				int gw = (int) (w * 0.42);
 				int gh = ig.getIconHeight() * gw / ig.getIconWidth();

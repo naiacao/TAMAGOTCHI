@@ -87,9 +87,9 @@ public class Inicio extends JFrame {
 				BorderFactory.createTitledBorder(""),
 				BorderFactory.createEmptyBorder(10, 10, 10, 10)));
 
-		panelInfo.add(crearFila("Hambre", "fotos/POLLO.png", EstadoMascota.getHambre(), new Color(255, 152, 0), barrahambre));
-		panelInfo.add(crearFila("Energia", "fotos/RAYO.png", EstadoMascota.getEnergia(), new Color(76, 175, 80), barraenergia));
-		panelInfo.add(crearFila("Felicidad", "fotos/CORAZON.png", EstadoMascota.getFelicidad(), new Color(63, 143, 208), barrafelicidad));
+		panelInfo.add(crearFila("Hambre", "resources/images/fotos/POLLO.png", EstadoMascota.getHambre(), new Color(255, 152, 0), barrahambre));
+		panelInfo.add(crearFila("Energia", "resources/images/fotos/RAYO.png", EstadoMascota.getEnergia(), new Color(76, 175, 80), barraenergia));
+		panelInfo.add(crearFila("Felicidad", "resources/images/fotos/CORAZON.png", EstadoMascota.getFelicidad(), new Color(63, 143, 208), barrafelicidad));
 
 		panelTamagotchi.setBorder(BorderFactory.createTitledBorder("Estado"));
 		imagenMascota = new JLabel("", SwingConstants.CENTER);
@@ -113,15 +113,15 @@ public class Inicio extends JFrame {
 		panelBotones.add(btnjugar);
 		panelBotones.add(btndormir);
 
-		BotonCircular botonpercha = new BotonCircular("fotos/PERCHA.png", 30);
+		BotonCircular botonpercha = new BotonCircular("resources/images/fotos/PERCHA.png", 30);
 		botonpercha.setToolTipText("Percha");
-		BotonCircular botonusuario = new BotonCircular("fotos/USUARIO.png", 30);
+		BotonCircular botonusuario = new BotonCircular("resources/images/fotos/USUARIO.png", 30);
 		botonusuario.setToolTipText("Cambiar usuario");
-		BotonCircular botonranking = new BotonCircular("fotos/COPA.png", 40);
+		BotonCircular botonranking = new BotonCircular("resources/images/fotos/COPA.png", 40);
 		botonranking.setToolTipText("Ranking");
 
 		//BotonDeMusica
-		btnmusica = new BotonCircular("fotos/MUSICA.png", 30);
+		btnmusica = new BotonCircular("resources/images/fotos/MUSICA.png", 30);
 		
 		btnmusica.setToolTipText("Volumen música");
 		
@@ -251,7 +251,7 @@ public class Inicio extends JFrame {
 			return;
 		}
 		if (hiloenergia.isDormido()) {
-			ImageIcon antifaz = new ImageIcon("fotos/antifaz_dormir.png");
+			ImageIcon antifaz = new ImageIcon("resources/images/fotos/antifaz_dormir.png");
 			if (antifaz.getIconWidth() > 0) {
 				int iw = icono.getIconWidth();
 				int ih = icono.getIconHeight();
@@ -365,7 +365,7 @@ public class Inicio extends JFrame {
 		ranking.setVisible(true);
 	}
 
-	private void cerrarJuego() {
+	/*private void cerrarJuego() {
 		int opcion = JOptionPane.showConfirmDialog(
 				this,
 				"¿Seguro que quieres cerrar el juego?",
@@ -376,7 +376,7 @@ public class Inicio extends JFrame {
 		if (opcion == JOptionPane.YES_OPTION) {
 			System.exit(0);
 		}
-	}
+	}*/
 
 	public void setColorSeleccionado(Color colorMascota) {
 		this.colorMascota = colorMascota;

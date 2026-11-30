@@ -8,7 +8,7 @@ import javax.sound.sampled.Clip;
 import javax.sound.sampled.FloatControl;
 
 public class Musica {
-	private static final String RUTA = "musica/musica_tamagochi_alegre.wav";
+	private static final String RUTA = "resources/musica/musica_tamagochi_alegre.wav";
 	private static Musica instancia;
 	private Clip clip;
 	private FloatControl volumen;

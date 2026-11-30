@@ -8,13 +8,13 @@ public class ColorMascota {
     private String rutaImagen;
 
     public ColorMascota(String nombre, Color color) {
-        this(nombre, color, "fotos/" + nombre + ".png"); // por defecto: fotos/Blanco.png
+        this(nombre, color, "resources/images/fotos/" + nombre + ".png"); // por defecto: fotos/Blanco.png
     }
     
     public ColorMascota(String nombre, Color color, String rutaImagen) { //Le metemos al constructor el color de la mascota que queremos
         this.nombre = nombre;
         this.color = color;
-        this.rutaImagen = ("fotos/"+nombre+".png");
+        this.rutaImagen = ("resources/images/fotos/"+nombre+".png");
     }
 
     public String getNombre() { return nombre; }
