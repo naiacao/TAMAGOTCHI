@@ -10,7 +10,7 @@ public class MainJDBC {
 		// TODO Auto-generated method stub
 		SwingUtilities.invokeLater(() -> {
         	GestorBD gestorPersonas = new GestorBD();
-        	gestorPersonas.setVisible(true);
+        	
         });
 	}
 
