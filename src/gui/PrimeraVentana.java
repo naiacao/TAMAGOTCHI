@@ -41,7 +41,7 @@ public class PrimeraVentana extends JFrame {
 		//Creación de los paneles
 		JPanel panelPrincipal = new JPanel(new BorderLayout());
 		JPanel panelCentro = new JPanel (new GridLayout(2, 1, 0, 10));
-		JPanel panelBotones = new JPanel (new GridLayout(1, 2, 7, 0));
+		JPanel panelBotones = new JPanel (new GridLayout(1, 3, 7, 0));
 		panelBotones.setPreferredSize(new java.awt.Dimension(0, 75));
 		panelBotones.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
 		JPanel panelTitulo = new JPanel();
@@ -139,8 +139,10 @@ public class PrimeraVentana extends JFrame {
 		//Creamos los botones
 		BotonRedondo botonSalir = new BotonRedondo("SALIR", new Color(255, 192, 203), new Color(230, 150, 170) );
 		BotonRedondo botonContinuar = new BotonRedondo("CONTINUAR", new Color(173, 216, 230), new Color(135, 185, 210));
+		BotonRedondo botonNuevo = new BotonRedondo("NUEVO USUARIO", new Color(200, 230, 200), new Color(150, 200, 150));
 
 		panelBotones.add(botonContinuar);
+		panelBotones.add(botonNuevo);
 		panelBotones.add(botonSalir);
 		
 		//A los botones meterles los listeners
@@ -171,6 +173,7 @@ public class PrimeraVentana extends JFrame {
 			
 		botonContinuar.addActionListener(listenerContinuar);
 		
+		botonNuevo.addActionListener(e -> new NuevoUsuarioVentana(PrimeraVentana.this).setVisible(true));
 		
 		//Añadir todos los paneles
 		
