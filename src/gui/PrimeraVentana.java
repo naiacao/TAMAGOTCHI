@@ -135,7 +135,6 @@ public class PrimeraVentana extends JFrame {
 		panelInfo.add(panelContraseña);
 		
 		
-		
 		//Creamos los botones
 		BotonRedondo botonSalir = new BotonRedondo("SALIR", new Color(255, 192, 203), new Color(230, 150, 170) );
 		BotonRedondo botonContinuar = new BotonRedondo("CONTINUAR", new Color(173, 216, 230), new Color(135, 185, 210));

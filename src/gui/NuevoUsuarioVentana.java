@@ -92,6 +92,8 @@ public class NuevoUsuarioVentana extends JDialog{
 		
 		JOptionPane.showMessageDialog(this, "Usuario" + usuario + "creado", "Listo", JOptionPane.INFORMATION_MESSAGE);
 		this.dispose();
+		
+		
 	}
 
 }
