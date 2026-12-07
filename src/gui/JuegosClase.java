@@ -108,7 +108,7 @@ public class JuegosClase extends JFrame {
 		btnJuego3.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				Juego3 dialog = new Juego3(JuegosClase.this, colorMascota);
+				Juego3 dialog = new Juego3(JuegosClase.this, colorMascota, idUsuario);
 				dialog.setVisible(true);
 			}
 		});
@@ -117,7 +117,7 @@ public class JuegosClase extends JFrame {
 		btnJuego4.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				Juego4 dialog = new Juego4(JuegosClase.this, colorMascota);
+				Juego4 dialog = new Juego4(JuegosClase.this, colorMascota, idUsuario);
 				dialog.setVisible(true);
 			}
 		});
@@ -139,6 +139,11 @@ public class JuegosClase extends JFrame {
 
 	/** Vuelve a la pantalla principal manteniendo el color de la mascota. */
 	private void irAInicio() {
+		if (idUsuario != -1) {
+	        GestorBD gestorBD = new GestorBD();
+	        gestorBD.guardarMascota(idUsuario);
+	    }
+		
 		new Inicio(this.idUsuario, this.colorMascota).setVisible(true);
 		this.dispose();
 	}
@@ -162,6 +167,8 @@ public class JuegosClase extends JFrame {
 				JOptionPane.QUESTION_MESSAGE);
 
 		if (opcion == JOptionPane.YES_OPTION) {
+			GestorBD gestorBD = new GestorBD();
+            gestorBD.guardarMascota(idUsuario);
 			System.exit(0);
 		}
 	}

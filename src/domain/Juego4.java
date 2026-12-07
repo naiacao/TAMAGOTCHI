@@ -24,10 +24,15 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.Timer;
 
+import db.GestorBD;
+
 // Juego 4 - 3 en Raya Tamagotchi (basado en el tutorial de Tic-Tac-Toe en Java Swing)
 public class Juego4 extends JDialog {
 
 	private static final long serialVersionUID = 1L;
+	
+	private int idUsuario;
+	private GestorBD gestorBD = new GestorBD();
 
 	private Color colorMascota;
 
@@ -52,9 +57,11 @@ public class Juego4 extends JDialog {
 	private final Color colorCasilla = new Color(70, 78, 90);
 	private final Color colorCasillaGanadora = new Color(45, 55, 65);
 
-	public Juego4(JFrame padre, Color colorMascota) {
-		super(padre, "Juego 4 - 3 en Raya Tamagotchi", true);
-		this.colorMascota = (colorMascota != null) ? colorMascota : new Color(255, 193, 7);
+	public Juego4(JFrame padre, Color colorMascota, int idUsuario) {
+	    super(padre, "Juego 4 - 3 en Raya Tamagotchi", true);
+
+	    this.idUsuario = idUsuario;
+	    this.colorMascota = (colorMascota != null) ? colorMascota : new Color(255, 193, 7);
 
 		this.setSize(380, 480);
 		this.setResizable(false);
@@ -158,12 +165,16 @@ public class Juego4 extends JDialog {
 		timerRival.setRepeats(false);
 	}
 
+	public Juego4(JFrame padre, Color colorMascota) {
+	    this(padre, colorMascota, -1);
+	}
+
 	public Juego4(JFrame padre) {
-		this(padre, new Color(255, 193, 7));
+	    this(padre, new Color(255, 193, 7), -1);
 	}
 
 	public Juego4() {
-		this(null, new Color(255, 193, 7));
+	    this(null, new Color(255, 193, 7), -1);
 	}
 
 	// Movimiento automático del rival ("O")
@@ -293,19 +304,31 @@ public class Juego4 extends JDialog {
 			gameOver = true;
 			EstadoMascota.sumarFelicidadGastandoEnergia(8);
 			textLabel.setText("¡Empate! (+8 felicidad)");
+			
+			if (idUsuario != -1) {
+			    gestorBD.guardarPuntuacion(idUsuario, "Juego 4", 0);
+			}
 		}
 	}
 
 	private void finalizarRondaConGanador(String ganador) {
 		gameOver = true;
+		int puntos;
+		
 		if (ganador.equals(playerX)) {
 			victorias++;
 			EstadoMascota.sumarFelicidadGastandoEnergia(15);
 			textLabel.setText("¡Ganaste! (+15 felicidad)");
+			puntos = 1;
 		} else {
 			EstadoMascota.sumarFelicidadGastandoEnergia(3);
 			textLabel.setText("¡Ganó O! Pulsa ↻");
+			puntos = 0;
 		}
+		
+		if (idUsuario != -1) {
+	        gestorBD.guardarPuntuacion(idUsuario, "Juego 4", puntos);
+	    }
 	}
 
 	private void setWinner(JButton tile) {

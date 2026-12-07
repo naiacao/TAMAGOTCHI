@@ -23,29 +23,40 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.Timer;
 
+import db.GestorBD;
+
 // Juego 3 - Snake, la idea de este juego está sacada de un tutorial de Youtube
 public class Juego3 extends JDialog {
 
 	private static final long serialVersionUID = 1L;
+	
+	private int idUsuario;
+	private GestorBD gestorBD = new GestorBD();
 
-	// Le paso la ventana de los juegos y el color para la mascota
+	// Le paso la ventana de los juegos y el color y idusuario para la mascota
+	public Juego3(JFrame padre, Color colorMascota, int idUsuario) {
+	    super(padre, "Juego 3 - Snake Tamagotchi", true);
+
+	    this.idUsuario = idUsuario;
+	    this.setResizable(false);
+
+	    PanelJuego panelJuego = new PanelJuego(380, 480, colorMascota);
+	    this.add(panelJuego);
+	    this.pack();
+	    this.setLocationRelativeTo(padre);
+	}
+	
 	public Juego3(JFrame padre, Color colorMascota) {
-		super(padre, "Juego 3 - Snake Tamagotchi", true);
-		this.setResizable(false);
-
-		PanelJuego panelJuego = new PanelJuego(380, 480, colorMascota);
-		this.add(panelJuego);
-		this.pack();
-		this.setLocationRelativeTo(padre);
+	    this(padre, colorMascota, -1);
 	}
 
 	// Por si abro la ventana sin pasarle color (pongo amarillo por defecto)
 	public Juego3(JFrame padre) {
-		this(padre, new Color(255, 193, 7));
+	    this(padre, new Color(255, 193, 7), -1);
 	}
 
 	public Juego3() {
-		this(null, new Color(255, 193, 7));
+	    this(null, new Color(255, 193, 7), -1);
 	}
 
 	// El panel del juego
@@ -253,6 +264,17 @@ public class Juego3 extends JDialog {
 			iniciado = true;
 			btnPausa.setText("||");
 		}
+		
+		private void finalizarPartida() {
+		    if (!gameOver) {
+		        gameOver = true;
+		        EstadoMascota.sumarFelicidadGastandoEnergia(puntuacion / 2);
+
+		        if (idUsuario != -1) {
+		            gestorBD.guardarPuntuacion(idUsuario, "Juego 3", puntuacion);
+		        }
+		    }
+		}
 
 		// Toda la lógica de mover, comer y morir
 		private void mover() {
@@ -286,8 +308,7 @@ public class Juego3 extends JDialog {
 			for (int i = 0; i < snakeBody.size(); i++) {
 				if (collision(snakeHead, snakeBody.get(i))) {
 					if (!gameOver) {
-						gameOver = true;
-						EstadoMascota.sumarFelicidadGastandoEnergia(puntuacion/2);
+						finalizarPartida();
 					}
 				}
 			}
@@ -296,8 +317,7 @@ public class Juego3 extends JDialog {
 			if (snakeHead.x < 0 || snakeHead.x >= (ancho / tileSize) ||
 				snakeHead.y < 0 || snakeHead.y >= (alto / tileSize)) {
 				if (!gameOver) {
-					gameOver = true;
-					EstadoMascota.sumarFelicidadGastandoEnergia(puntuacion/2);
+					finalizarPartida();
 				}
 			}
 		}
