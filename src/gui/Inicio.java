@@ -365,19 +365,6 @@ public class Inicio extends JFrame {
 		ranking.setVisible(true);
 	}
 
-	/*private void cerrarJuego() {
-		int opcion = JOptionPane.showConfirmDialog(
-				this,
-				"¿Seguro que quieres cerrar el juego?",
-				"Cerrar juego",
-				JOptionPane.YES_NO_OPTION,
-				JOptionPane.QUESTION_MESSAGE);
-
-		if (opcion == JOptionPane.YES_OPTION) {
-			System.exit(0);
-		}
-	}*/
-
 	public void setColorSeleccionado(Color colorMascota) {
 		this.colorMascota = colorMascota;
 		panelTamagotchi.setBackground(colorMascota);
@@ -520,6 +507,8 @@ public class Inicio extends JFrame {
 						EstadoMascota.setHambre(h);
 						barrahambre.setValue(h);
 						barrahambre.setString(h + " / 100");
+						
+						
 
 						// Aviso solo en el momento en que la energía llega a 0
 						if (energiaAnterior > 0 && e == 0) {
