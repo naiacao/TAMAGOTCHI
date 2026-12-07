@@ -97,6 +97,22 @@ public class GestorBD {
             stmt.execute(sqlUsuario);
             stmt.execute(sqlMascota);
             stmt.execute(sqlPuntuacion);
+            
+            boolean existeGorro = false;
+
+            try (ResultSet rs = stmt.executeQuery("PRAGMA table_info(MASCOTA)")) {
+                while (rs.next()) {
+                    if ("GORRO".equalsIgnoreCase(rs.getString("name"))) {
+                        existeGorro = true;
+                        break;
+                    }
+                }
+            }
+
+            // Si no existe, la añadimos a la tabla.
+            if (!existeGorro) {
+                stmt.execute("ALTER TABLE MASCOTA ADD COLUMN GORRO TEXT");
+            }
 
                         
         } catch (SQLException e) {
@@ -190,8 +206,8 @@ public class GestorBD {
     //Cargar los datos de mascota de un usuario
     public boolean cargarMascota(int idUsuario) {
 
-        String sql = "SELECT COLOR_MASCOTA, HAMBRE, ENERGIA, FELICIDAD "
-                + "FROM MASCOTA WHERE ID_USUARIO = ?";
+    	String sql = "SELECT COLOR_MASCOTA, GORRO, HAMBRE, ENERGIA, FELICIDAD "
+    	        + "FROM MASCOTA WHERE ID_USUARIO = ?";
 
         try (Connection con = conectar();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -202,6 +218,9 @@ public class GestorBD {
 
                 if (rs.next()) {
 
+                	// Recuperamos el gorro.
+                	String gorro = rs.getString("GORRO");
+                	
                     // Recuperamos el color guardado.
                     Color color = Color.decode(rs.getString("COLOR_MASCOTA"));
 
@@ -225,9 +244,9 @@ public class GestorBD {
     //Guardar el estado actual de la mascota
     public void guardarMascota(int idUsuario) {
 
-        String sql = "UPDATE MASCOTA SET COLOR_MASCOTA = ?, "
-                + "HAMBRE = ?, ENERGIA = ?, FELICIDAD = ? "
-                + "WHERE ID_USUARIO = ?";
+    	String sql = "UPDATE MASCOTA SET COLOR_MASCOTA = ?, GORRO = ?, "
+    	        + "HAMBRE = ?, ENERGIA = ?, FELICIDAD = ? "
+    	        + "WHERE ID_USUARIO = ?";
 
         try (Connection con = conectar();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -237,10 +256,11 @@ public class GestorBD {
             String colorHex = String.format("#%06X", color.getRGB() & 0xFFFFFF);
 
             ps.setString(1, colorHex);
-            ps.setInt(2, EstadoMascota.getHambre());
-            ps.setInt(3, EstadoMascota.getEnergia());
-            ps.setInt(4, EstadoMascota.getFelicidad());
-            ps.setInt(5, idUsuario);
+            ps.setString(2, EstadoMascota.getGorro());
+            ps.setInt(3, EstadoMascota.getHambre());
+            ps.setInt(4, EstadoMascota.getEnergia());
+            ps.setInt(5, EstadoMascota.getFelicidad());
+            ps.setInt(6, idUsuario);
 
             ps.executeUpdate();
 

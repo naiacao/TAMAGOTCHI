@@ -1,28 +1,27 @@
 package domain;
 
+import java.util.List;
+
 import javax.swing.table.DefaultTableModel;
 
 public class ModeloTablaRanking extends DefaultTableModel{
 
-	/**
-	 * 
-	 */
+
 	private static final long serialVersionUID = 1L;
-	private String[] jugadores = {"Jugador 1", "Jugador 2", "Jugador 3", "Jugador 4", "Jugador 5", "Jugador 6"}; //Esto cambiar en BD
+	private List<Object[]> ranking;
 	private String[] columnas = {"POS.", "JUGADOR", "PUNTUACIÓN"};
-	public ModeloTablaRanking() {
+	public ModeloTablaRanking(List<Object[]> ranking) {
 		// TODO Auto-generated constructor stub
-		
+		this.ranking = ranking;	
 	}
 
 	@Override
 	public int getRowCount() {
 		// TODO Auto-generated method stub
-		if (jugadores !=null) {
-			return jugadores.length;
-		}
+		if (ranking != null) {
+            return ranking.size();
+        }
 		return 0;
-		 //Cuando creemos la base de datos dependiendo de los jugadores tendremos que cambiar esto!!!!!!
 	}
 
 	@Override
@@ -49,9 +48,9 @@ public class ModeloTablaRanking extends DefaultTableModel{
 		if (column == 0) {
 			return row+1;
 		} else if (column== 1) {
-			return jugadores[row]; //Por ahora
+			return ranking.get(row)[0];
 		} else {
-			return "0 pts"; //Por ahora
+			return ranking.get(row)[1] + " pts"; 
 		}
 	}
 

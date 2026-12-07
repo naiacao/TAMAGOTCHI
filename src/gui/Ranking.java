@@ -5,6 +5,7 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.util.List;
 
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
@@ -17,6 +18,7 @@ import javax.swing.JTable;
 import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
 
+import db.GestorBD;
 import domain.ModeloTablaRanking;
 
 public class Ranking extends JDialog {
@@ -50,9 +52,12 @@ public class Ranking extends JDialog {
 		panelPodio.setPreferredSize(new Dimension(400, 220));
 		panelPrincipal.add(panelPodio, BorderLayout.NORTH);
 		
+		// Obtenemos los datos del ranking de la base de datos.
+		GestorBD gestorBD = new GestorBD();
+		List<Object[]> datosRanking = gestorBD.obtenerRanking();
 		
 		//Creación de la tabla
-		JTable tabla = new JTable(new ModeloTablaRanking());
+		JTable tabla = new JTable(new ModeloTablaRanking(datosRanking));
 		tabla.setRowHeight(35);
 		tabla.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
 		
@@ -69,7 +74,7 @@ public class Ranking extends JDialog {
 				// TODO Auto-generated method stub
 				JLabel resultado = new JLabel(value.toString());
 				resultado.setHorizontalAlignment(JLabel.CENTER);
-				resultado.setFont(new Font("Monospaced", Font.BOLD, 21));
+				resultado.setFont(new Font("Monospaced", Font.BOLD, 16));
                 resultado.setForeground(Color.BLACK);
                 resultado.setBackground(new Color(220, 220, 220));
                 resultado.setOpaque(true);
