@@ -1,62 +1,304 @@
 package db;
 
+import java.awt.Color;
 import java.io.File;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.logging.Logger;
+
+import domain.EstadoMascota;
 
 public class GestorBD {
 	
+	//En este ruta se gaurda el archivo de la bd
 	private static final String SQLITE_FILE = "resources/db/tamagotchi.db";
+	//Conecta Java con SQL
     protected static final String CONNECTION_STRING = "jdbc:sqlite:" + SQLITE_FILE;
+    // Logger para mostrar los errores
+    private static Logger logger = Logger.getLogger(GestorBD.class.getName());
+    
+    public GestorBD() {
+		// TODO Auto-generated constructor stub
+	}
+    
+    //Abre una conexión y activa las claves foráneas
+    private Connection conectar() throws SQLException {
+        Connection con = DriverManager.getConnection(CONNECTION_STRING);
 
+        try (Statement stmt = con.createStatement()) {
+            stmt.execute("PRAGMA foreign_keys = ON;");
+        }
+
+        return con;
+    }
+
+    //Crear tablas necesarias
     public void crearTablas() {
     	try {
+    		//Se crea lo que representa al archivo
     		File dbFile = new File(SQLITE_FILE);
     		
+    		//Se obtiene la carpeta que obtenga ese archivo
     		File dir = dbFile.getParentFile();
     		
+    		//Si esa carpeta no existe se crea
     		if (dir != null && !dir.exists()) {
     			dir.mkdirs();
     		}
     		
-    		if (dbFile.exists()) {
-    			dbFile.delete();    			
-    		}
     	} catch (Exception e) {
     		System.err.format("[DB] Error al preparar el archivo de BBDD: %s\n", e.getMessage());
     	}
-    	String sqlMascota = "CREATE TABLE MASCOTA ("
-                + "ID INTEGER PRIMARY KEY, "
-                + "HAMBRE INTEGER, "
-                + "ENERGIA INTEGER, "
-                + "FELICIDAD INTEGER, "
-                + "PUNTOS_JUEGO1 LONG"
-                + "PUNTOS_JUEGO2 LONG"
-                + "PUNTOS_JUEGO3 LONG"
-                + "PUNTOS_RANKING LONG";
     	
-    	String sqlUsuario = "CREATE TABLE USUARIO ("
-                + "USERNAME TEXT PRIMARY KEY, "
-                + "PASSWORD TEXT PRIMARY KEY, "
-                + "ID_MASCOTA INTEGER NOT NULL UNIQUE, "
-                + "FOREIGN KEY(ID_MASCOTA) REFERENCES MASCOTA(ID)";
-
-    	
-
-        try (Connection con = DriverManager.getConnection(CONNECTION_STRING);
+    	//Tabla usuario
+        String sqlUsuario = "CREATE TABLE IF NOT EXISTS USUARIO ("
+                + "ID_USUARIO INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "USERNAME TEXT NOT NULL UNIQUE, "
+                + "CONTRASENA TEXT NOT NULL"
+                + ");";
+        
+        //Tabla mascota
+        String sqlMascota = "CREATE TABLE IF NOT EXISTS MASCOTA ("
+                + "ID_MASCOTA INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "ID_USUARIO INTEGER NOT NULL UNIQUE, "
+                + "COLOR_MASCOTA TEXT NOT NULL DEFAULT '#FFC107', "
+                + "HAMBRE INTEGER NOT NULL DEFAULT 100 "
+                + "CHECK(HAMBRE BETWEEN 0 AND 100), "
+                + "ENERGIA INTEGER NOT NULL DEFAULT 100 "
+                + "CHECK(ENERGIA BETWEEN 0 AND 100), "
+                + "FELICIDAD INTEGER NOT NULL DEFAULT 0 "
+                + "CHECK(FELICIDAD BETWEEN 0 AND 100), "
+                + "FECHA_CREACION TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, "
+                + "FOREIGN KEY(ID_USUARIO) REFERENCES USUARIO(ID_USUARIO) ON DELETE CASCADE"
+                + ");";
+        
+        //Tabla puntuacion
+        String sqlPuntuacion = "CREATE TABLE IF NOT EXISTS PUNTUACION ("
+                + "ID_PUNTUACION INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "ID_MASCOTA INTEGER NOT NULL, "
+                + "JUEGO TEXT NOT NULL, "
+                + "PUNTOS INTEGER NOT NULL CHECK(PUNTOS >= 0), "
+                + "FECHA DATE NOT NULL DEFAULT CURRENT_TIMESTAMP, "
+                + "FOREIGN KEY(ID_MASCOTA) REFERENCES MASCOTA(ID_MASCOTA) ON DELETE CASCADE"
+                + ");";
+    
+        
+        try (Connection con = conectar();
              Statement stmt = con.createStatement()) {
             
+            //Ejecutar las sentencias de creación de las tablas
             stmt.execute(sqlUsuario);
             stmt.execute(sqlMascota);
+            stmt.execute(sqlPuntuacion);
+
                         
         } catch (SQLException e) {
             System.err.format("[DB] Error al crear tablas: %s\n", e.getMessage());
         }
     }
-	public GestorBD() {
-		// TODO Auto-generated constructor stub
-	}
+    
+    //Registrar un usuario y crear su mascota (true = se ha registrado correctamente)
+    public boolean registrarUsuario(String username, String contrasena) {
+
+        String sqlUsuario = "INSERT INTO USUARIO (USERNAME, CONTRASENA) VALUES (?, ?)";
+
+        try (Connection con = conectar()) {
+
+            //Iniciamos una transacción para que se guarden ambas cosas juntas
+            con.setAutoCommit(false);
+
+            try {
+                // Insertamos el usuario.
+                try (PreparedStatement ps = con.prepareStatement(sqlUsuario)) {
+                    ps.setString(1, username);
+                    ps.setString(2, contrasena);
+                    ps.executeUpdate();
+                }
+
+                // Obtenemos el ID del usuario que acabamos de crear.
+                int idUsuario;
+
+                String sqlId = "SELECT ID_USUARIO FROM USUARIO WHERE USERNAME = ?";
+
+                try (PreparedStatement ps = con.prepareStatement(sqlId)) {
+                    ps.setString(1, username);
+
+                    try (ResultSet rs = ps.executeQuery()) {
+                        rs.next();
+                        idUsuario = rs.getInt("ID_USUARIO");
+                    }
+                }
+
+                // Creamos su mascota con los valores iniciales.
+                String sqlMascota = "INSERT INTO MASCOTA (ID_USUARIO) VALUES (?)";
+
+                try (PreparedStatement ps = con.prepareStatement(sqlMascota)) {
+                    ps.setInt(1, idUsuario);
+                    ps.executeUpdate();
+                }
+
+                con.commit();
+                return true;
+
+            } catch (SQLException e) {
+                con.rollback();
+                logger.warning("No se pudo registrar el usuario: " + e.getMessage());
+                return false;
+            }
+
+        } catch (SQLException e) {
+            logger.severe("Error al conectar para registrar: " + e.getMessage());
+            return false;
+        }
+    }
+    
+    //Comprobar el loggin
+    //Devuelve el ID del usuario si los datos son correctos.
+    //Si no son correctos, devuelve -1.
+    public int validarUsuario(String username, String contrasena) {
+
+        String sql = "SELECT ID_USUARIO FROM USUARIO "
+                + "WHERE USERNAME = ? AND CONTRASENA = ?";
+
+        try (Connection con = conectar();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, username);
+            ps.setString(2, contrasena);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                if (rs.next()) {
+                    return rs.getInt("ID_USUARIO");
+                }
+            }
+
+        } catch (SQLException e) {
+            logger.severe("Error al comprobar el usuario: " + e.getMessage());
+        }
+
+        return -1;
+    }
+    
+    //Cargar los datos de mascota de un usuario
+    public boolean cargarMascota(int idUsuario) {
+
+        String sql = "SELECT COLOR_MASCOTA, HAMBRE, ENERGIA, FELICIDAD "
+                + "FROM MASCOTA WHERE ID_USUARIO = ?";
+
+        try (Connection con = conectar();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, idUsuario);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                if (rs.next()) {
+
+                    // Recuperamos el color guardado.
+                    Color color = Color.decode(rs.getString("COLOR_MASCOTA"));
+
+                    // Cargamos todos los valores en EstadoMascota.
+                    EstadoMascota.setColor(color);
+                    EstadoMascota.setHambre(rs.getInt("HAMBRE"));
+                    EstadoMascota.setEnergia(rs.getInt("ENERGIA"));
+                    EstadoMascota.setFelicidad(rs.getInt("FELICIDAD"));
+
+                    return true;
+                }
+            }
+
+        } catch (SQLException e) {
+            logger.severe("Error al cargar la mascota: " + e.getMessage());
+        }
+
+        return false;
+    }
+    
+    //Guardar el estado actual de la mascota
+    public void guardarMascota(int idUsuario) {
+
+        String sql = "UPDATE MASCOTA SET COLOR_MASCOTA = ?, "
+                + "HAMBRE = ?, ENERGIA = ?, FELICIDAD = ? "
+                + "WHERE ID_USUARIO = ?";
+
+        try (Connection con = conectar();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            // Guardamos el color en formato hexadecimal.
+            Color color = EstadoMascota.getColor();
+            String colorHex = String.format("#%06X", color.getRGB() & 0xFFFFFF);
+
+            ps.setString(1, colorHex);
+            ps.setInt(2, EstadoMascota.getHambre());
+            ps.setInt(3, EstadoMascota.getEnergia());
+            ps.setInt(4, EstadoMascota.getFelicidad());
+            ps.setInt(5, idUsuario);
+
+            ps.executeUpdate();
+
+        } catch (SQLException e) {
+            logger.severe("Error al guardar la mascota: " + e.getMessage());
+        }
+    }
+    
+    //Guardar puntos de una partida
+    public void guardarPuntuacion(int idUsuario, String juego, int puntos) {
+
+        String sql = "INSERT INTO PUNTUACION (ID_MASCOTA, JUEGO, PUNTOS) "
+                + "SELECT ID_MASCOTA, ?, ? FROM MASCOTA WHERE ID_USUARIO = ?";
+
+        try (Connection con = conectar();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, juego);
+            ps.setInt(2, puntos);
+            ps.setInt(3, idUsuario);
+
+            ps.executeUpdate();
+
+        } catch (SQLException e) {
+            logger.severe("Error al guardar la puntuación: " + e.getMessage());
+        }
+    }
+    
+    //Obtener el ranking con la suma de todos los puntos
+    // Cada fila contiene el nombre del usuario y su puntuación total.
+    public List<Object[]> obtenerRanking() {
+
+        List<Object[]> ranking = new ArrayList<>();
+
+        String sql = "SELECT U.USERNAME, SUM(P.PUNTOS) AS TOTAL "
+                + "FROM USUARIO U "
+                + "LEFT JOIN MASCOTA M ON U.ID_USUARIO = M.ID_USUARIO "
+                + "LEFT JOIN PUNTUACION P ON M.ID_MASCOTA = P.ID_MASCOTA "
+                + "GROUP BY U.ID_USUARIO, U.USERNAME "
+                + "ORDER BY TOTAL DESC, U.USERNAME ASC";
+
+        try (Connection con = conectar();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+
+                String username = rs.getString("USERNAME");
+                int total = rs.getInt("TOTAL");
+
+                ranking.add(new Object[]{username, total});
+            }
+
+        } catch (SQLException e) {
+            logger.severe("Error al obtener el ranking: " + e.getMessage());
+        }
+
+        return ranking;
+    }
+
 
 }

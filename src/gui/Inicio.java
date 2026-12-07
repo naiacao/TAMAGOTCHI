@@ -13,6 +13,8 @@ import java.awt.image.BufferedImage;
 import java.awt.Cursor;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
@@ -25,6 +27,7 @@ import javax.swing.JProgressBar;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
+import db.GestorBD;
 import domain.BotonCircular;
 import domain.BotonRedondo;
 import domain.EstadoMascota;
@@ -35,8 +38,14 @@ public class Inicio extends JFrame {
 
 	private static final long serialVersionUID = 1L;
 
+	// Identificador del usuario que ha iniciado sesión
+	private int idUsuario;
+	
 	// Guarda el color seleccionado de la mascota para aplicarlo aquí y enviarlo a la pantalla de juegos
 	private Color colorMascota;
+	
+	// Objeto para conectar con la base de datos
+	private GestorBD gestorBD = new GestorBD();
 
 	private JProgressBar barrahambre = new JProgressBar(0, 100);
 	private JProgressBar barraenergia = new JProgressBar(0, 100);
@@ -54,15 +63,32 @@ public class Inicio extends JFrame {
 	private BotonRedondo btndormir;
 	private BotonCircular btnmusica;
 
-	// CONSTRUCTOR 1: Por defecto (si se abre el juego desde cero, asigna amarillo)
+	// CONSTRUCTOR 1: Inicio por defecto
 	public Inicio() {
-		this(EstadoMascota.getColor());
+	    this(-1, EstadoMascota.getColor());
 	}
 
-	// CONSTRUCTOR 2: Recibe el color seleccionado desde la pantalla Percha
+	// CONSTRUCTOR 2: Recibe el color desde Percha
 	public Inicio(Color colorMascota) {
-		this.colorMascota = (colorMascota != null) ? colorMascota : new Color(255, 193, 7);
-		EstadoMascota.setColor(this.colorMascota);
+	    this(-1, colorMascota);
+	}
+
+	// CONSTRUCTOR 3: Recibe el identificador del usuario
+	public Inicio(int idUsuario) {
+	    this(idUsuario, EstadoMascota.getColor());
+	}
+
+	// CONSTRUCTOR 4: Recibe el identificador y el color
+	public Inicio(int idUsuario, Color colorMascota) {
+
+	    // Guardamos el identificador del usuario
+	    this.idUsuario = idUsuario;
+
+	    // Guardamos el color de la mascota
+	    this.colorMascota = (colorMascota != null)
+	            ? colorMascota : new Color(255, 193, 7);
+
+	    EstadoMascota.setColor(this.colorMascota);
 
 
 		this.setTitle("TAMAGOCHI - Inicio");
@@ -70,6 +96,16 @@ public class Inicio extends JFrame {
 		this.setResizable(false);
 		this.setLocationRelativeTo(null);
 		this.setDefaultCloseOperation(EXIT_ON_CLOSE);
+		
+		// Guardamos el estado de la mascota al cerrar la ventana
+		this.addWindowListener(new WindowAdapter() {
+
+		    @Override
+		    public void windowClosing(WindowEvent e) {
+		        guardarEstado();
+		        detenerHilos();
+		    }
+		});
 		
 		hiloenergia = new Hiloenergia();
 		hilofelicidad = new Hilofelicidad();
@@ -242,6 +278,17 @@ public class Inicio extends JFrame {
 			btnjugar.setEnabled(false);
 		}
 	}
+	
+	//Guarda el estado actual de la mascota en la base de datos
+	private void guardarEstado() {
+	    //Se comprueba que hay un usuario identificado
+	    if (idUsuario != -1) {
+	        // Actualizamos el color de la mascota
+	        EstadoMascota.setColor(colorMascota);
+	        // Guardamos los datos en la base de datos
+	        gestorBD.guardarMascota(idUsuario);
+	    }
+	}
 
 	private void mostrarMascota() {
 		ImageIcon icono = EstadoMascota.componerMascota(200, 180);
@@ -307,6 +354,7 @@ public class Inicio extends JFrame {
 					JOptionPane.INFORMATION_MESSAGE);
 			return;
 		}
+		guardarEstado();
 		detenerHilos();
 		new Comida().setVisible(true);
 		this.dispose();
@@ -341,7 +389,8 @@ public class Inicio extends JFrame {
 					JOptionPane.WARNING_MESSAGE);
 			return;
 		}
-
+		
+		guardarEstado();
 		detenerHilos();
 		EstadoMascota.registrarActividadJuego();
 		new JuegosClase(this, this.colorMascota).setVisible(true);
@@ -349,12 +398,14 @@ public class Inicio extends JFrame {
 	}
 
 	private void cambiarUsuario() {
+		guardarEstado();
 		detenerHilos();
 		new PrimeraVentana().setVisible(true);
 		this.dispose();
 	}
 
 	private void iraPercha() {
+		guardarEstado();
 		detenerHilos();
 		new Percha(this.colorMascota).setVisible(true);
 		this.dispose();
@@ -367,9 +418,13 @@ public class Inicio extends JFrame {
 
 	public void setColorSeleccionado(Color colorMascota) {
 		this.colorMascota = colorMascota;
+		// Actualizamos el color en el estado de la mascota
+	    EstadoMascota.setColor(colorMascota);
 		panelTamagotchi.setBackground(colorMascota);
 		mostrarMascota();
 		panelTamagotchi.repaint();
+		// Guardamos el nuevo color
+	    guardarEstado();
 	}
 
 	public class Hiloenergia extends Thread {

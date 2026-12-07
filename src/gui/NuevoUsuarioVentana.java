@@ -14,6 +14,7 @@ import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 
+import db.GestorBD;
 import domain.BotonRedondo;
 
 public class NuevoUsuarioVentana extends JDialog{
@@ -25,6 +26,7 @@ public class NuevoUsuarioVentana extends JDialog{
 	private JTextField zonaUsername;
 	private JPasswordField zonaContraseña;
 	private JPasswordField zonaRepetirContraseña;
+	private GestorBD gestorBD = new GestorBD();
 
 	public NuevoUsuarioVentana(JFrame padre) {
 		// TODO Auto-generated constructor stub
@@ -44,7 +46,7 @@ public class NuevoUsuarioVentana extends JDialog{
 		zonaContraseña = new JPasswordField();
 		zonaRepetirContraseña = new JPasswordField();
 		
-		panelCampos.add(panelCampos.add(new JLabel("username")));
+		panelCampos.add(new JLabel("username"));
 		panelCampos.add(zonaUsername);
 		panelCampos.add(new JLabel("password"));
 		panelCampos.add(zonaContraseña);
@@ -86,13 +88,23 @@ public class NuevoUsuarioVentana extends JDialog{
 					JOptionPane.WARNING_MESSAGE);
 			return;
 		}
-		//Aquí creo que iría lo de la base de datos, hay que hacer lo de guardar el usuario con
-		// INSERT lo de preparedStatement, si el nombre existe avisar conu n JOptionPane y 
-		// hacer return para no cerrar la ventana
 		
-		JOptionPane.showMessageDialog(this, "Usuario" + usuario + "creado", "Listo", JOptionPane.INFORMATION_MESSAGE);
-		this.dispose();
-		
+		//Registrar el usuario y crear su mascota.
+		//Con esto, cuando alguien pulse CREAR, se comprueba que los campos esten rellenos y que las contraseñas coincidan
+	    boolean creado = gestorBD.registrarUsuario(usuario, pass);
+	    
+	    if (creado) {
+	        JOptionPane.showMessageDialog(this,
+	                "Usuario " + usuario + " creado correctamente",
+	                "Listo", JOptionPane.INFORMATION_MESSAGE);
+
+	        this.dispose();
+
+	    } else {
+	        JOptionPane.showMessageDialog(this,
+	                "Ese nombre de usuario ya existe o ha ocurrido un error",
+	                "No se pudo crear el usuario", JOptionPane.WARNING_MESSAGE);
+	    }
 		
 	}
 

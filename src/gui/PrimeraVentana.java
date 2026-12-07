@@ -20,6 +20,7 @@ import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 
+import db.GestorBD;
 import domain.BotonRedondo;
 
 
@@ -29,9 +30,15 @@ public class PrimeraVentana extends JFrame {
 	 * 
 	 */
 	private static final long serialVersionUID = 1L;
-
+	
+	private GestorBD gestorBD = new GestorBD();
+	
+	
 	public PrimeraVentana () {
 		// TODO Auto-generated constructor stub
+		
+		//Las tablas se crean cuando se inicie la ventana
+		gestorBD.crearTablas();
 		this.setTitle("TAMAGOCHI - LogIn");
 		this.setSize(430, 550);
 		this.setResizable(false);
@@ -166,7 +173,23 @@ public class PrimeraVentana extends JFrame {
 					JOptionPane.showMessageDialog(PrimeraVentana.this, "Rellena el usuario y la contraseña para continuar", "Faltan datos", JOptionPane.WARNING_MESSAGE);
 					return;
 				}
-				Inicio();
+				
+				int idUsuario = gestorBD.validarUsuario(usuario, pass);
+
+				if (idUsuario == -1) {
+				    JOptionPane.showMessageDialog(PrimeraVentana.this,
+				            "El usuario o la contraseña son incorrectos",
+				            "Error de inicio de sesión",
+				            JOptionPane.ERROR_MESSAGE);
+				    return;
+				}
+
+				// Recuperamos los datos de su mascota.
+				gestorBD.cargarMascota(idUsuario);
+
+				// Abrimos el juego con el usuario identificado.
+				new Inicio(idUsuario).setVisible(true);
+				PrimeraVentana.this.dispose();
 			}
 		};
 			
@@ -195,11 +218,5 @@ public class PrimeraVentana extends JFrame {
 	            System.exit(0);         //ESTO SIRVE PARA CERRAR TODO EL PROCESO DEL JUEGO, CON EL DISPOSE NO NOS CERRARÍA EL JUEGO
 	        }
 	    }
-	  
-	  private void Inicio() {
-		 new Inicio().setVisible(true);
-  	    this.dispose();
-	  }
-	
 
 }
