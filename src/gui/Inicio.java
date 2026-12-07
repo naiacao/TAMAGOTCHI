@@ -393,7 +393,7 @@ public class Inicio extends JFrame {
 		guardarEstado();
 		detenerHilos();
 		EstadoMascota.registrarActividadJuego();
-		new JuegosClase(this, this.colorMascota).setVisible(true);
+		new JuegosClase(this, this.colorMascota, this.idUsuario).setVisible(true);
 		this.dispose();
 	}
 

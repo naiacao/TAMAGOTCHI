@@ -22,28 +22,38 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.Timer;
 
+import db.GestorBD;
+
 public class Juego1 extends JDialog {
 
 	private static final long serialVersionUID = 1L;
+	
+	private int idUsuario;
+	private GestorBD gestorBD = new GestorBD();
+
+	public Juego1(JFrame padre, Color colorMascota, int idUsuario) {
+	    super(padre, "Juego 1 - Flappy Tamagotchi", true);
+	    this.idUsuario = idUsuario;
+	    this.setResizable(false);
+
+	    PanelJuego panelJuego = new PanelJuego(380, 480, colorMascota);
+	    this.add(panelJuego);
+	    this.pack();
+	    this.setLocationRelativeTo(padre);
+	}
 
 	public Juego1(JFrame padre, Color colorMascota) {
-		super(padre, "Juego 1 - Flappy Tamagotchi", true);
-		this.setResizable(false);
-
-		PanelJuego panelJuego = new PanelJuego(380, 480, colorMascota);
-		this.add(panelJuego);
-		this.pack();
-		this.setLocationRelativeTo(padre);
+	    this(padre, colorMascota, -1);
 	}
 
 	public Juego1(JFrame padre) {
-		this(padre, new Color(255, 193, 7));
+	    this(padre, new Color(255, 193, 7), -1);
 	}
 
 	public Juego1() {
-		this(null, new Color(255, 193, 7));
+	    this(null, new Color(255, 193, 7), -1);
 	}
-
+	
 	private class PanelJuego extends JPanel implements ActionListener {
 		private static final long serialVersionUID = 1L;
 
@@ -242,6 +252,9 @@ public class Juego1 extends JDialog {
 					gameOver = true;
 					// Transformamos los puntos conseguidos en felicidad (5 puntos por tubo superado)
 					EstadoMascota.sumarFelicidadGastandoEnergia(puntuacion*5);
+					if (idUsuario != -1) {
+					    gestorBD.guardarPuntuacion(idUsuario, "Juego 1", puntuacion);
+					}
 				}
 			}
 
@@ -249,8 +262,12 @@ public class Juego1 extends JDialog {
 			if (tamagotchiY + tamagotchiAlto >= alto - 15 && !gameOver) {
 				gameOver = true;
 				EstadoMascota.sumarFelicidadGastandoEnergia(puntuacion*5);
+				if (idUsuario != -1) {
+				    gestorBD.guardarPuntuacion(idUsuario, "Juego 1", puntuacion);
+				}
 			}
 		}
+		
 		private boolean colisiona(Tubo t) {
 			int xMin = t.x - 4;
 			int xMax = t.x + t.ancho + 4;

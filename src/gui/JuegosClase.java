@@ -14,6 +14,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
+import db.GestorBD;
 import domain.BotonRedondo;
 import domain.EstadoMascota;
 import domain.Juego1;
@@ -28,25 +29,31 @@ public class JuegosClase extends JFrame {
 
 	// Variable para guardar el color de la mascota que nos llega desde Inicio o Percha
 	private Color colorMascota;
-
-	// Constructor 1: Le metemos el estado de la mascota actual
+	
+	private int idUsuario;
+	
+	// Constructor 1: utiliza el color actual de la mascota
 	public JuegosClase() {
-		this(null, EstadoMascota.getColor());
+	    this(null, EstadoMascota.getColor(), -1);
 	}
 
-	// Constructor 2: Recibe solo el color
+	// Constructor 2: recibe solo el color
 	public JuegosClase(Color colorMascota) {
-		this(null, colorMascota);
+	    this(null, colorMascota, -1);
 	}
 
 	// Constructor 3: Recibe el JFrame padre (Inicio) y el color seleccionado para la mascota
-	public JuegosClase(JFrame padre, Color colorMascota) {
-		if (colorMascota != null) {
-			this.colorMascota = colorMascota;
-		} else {
-			this.colorMascota = new Color(255, 193, 7);
-		}
-		EstadoMascota.setColor(this.colorMascota);
+	public JuegosClase(JFrame padre, Color colorMascota, int idUsuario) {
+
+	    this.idUsuario = idUsuario;
+
+	    if (colorMascota != null) {
+	        this.colorMascota = colorMascota;
+	    } else {
+	        this.colorMascota = new Color(255, 193, 7);
+	    }
+
+	    EstadoMascota.setColor(this.colorMascota);
 
 		// Mismo menú superior que en Comida y Percha (añadido antes de setSize)
 		this.setJMenuBar(new MenuJuego(
@@ -83,7 +90,7 @@ public class JuegosClase extends JFrame {
 		btnJuego1.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				Juego1 dialog = new Juego1(JuegosClase.this, colorMascota);
+				Juego1 dialog = new Juego1(JuegosClase.this, colorMascota, idUsuario);
 				dialog.setVisible(true);
 			}
 		});
@@ -92,7 +99,7 @@ public class JuegosClase extends JFrame {
 		btnJuego2.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				Juego2 dialog = new Juego2(JuegosClase.this, colorMascota);
+				Juego2 dialog = new Juego2(JuegosClase.this, colorMascota, idUsuario);
 				dialog.setVisible(true);
 			}
 		});
@@ -132,12 +139,15 @@ public class JuegosClase extends JFrame {
 
 	/** Vuelve a la pantalla principal manteniendo el color de la mascota. */
 	private void irAInicio() {
-		new Inicio(this.colorMascota).setVisible(true);
+		new Inicio(this.idUsuario, this.colorMascota).setVisible(true);
 		this.dispose();
 	}
 
 	/** Vuelve a la pantalla de login para cambiar de usuario. */
 	private void cambiarUsuario() {
+		GestorBD gestorBD = new GestorBD();
+	    gestorBD.guardarMascota(idUsuario);
+		
 		new PrimeraVentana().setVisible(true);
 		this.dispose();
 	}

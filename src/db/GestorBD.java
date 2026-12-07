@@ -68,6 +68,7 @@ public class GestorBD {
                 + "ID_MASCOTA INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + "ID_USUARIO INTEGER NOT NULL UNIQUE, "
                 + "COLOR_MASCOTA TEXT NOT NULL DEFAULT '#FFC107', "
+                + "GORRO TEXT, "
                 + "HAMBRE INTEGER NOT NULL DEFAULT 100 "
                 + "CHECK(HAMBRE BETWEEN 0 AND 100), "
                 + "ENERGIA INTEGER NOT NULL DEFAULT 100 "

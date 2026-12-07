@@ -38,7 +38,6 @@ public class PrimeraVentana extends JFrame {
 		// TODO Auto-generated constructor stub
 		
 		//Las tablas se crean cuando se inicie la ventana
-		gestorBD.crearTablas();
 		this.setTitle("TAMAGOCHI - LogIn");
 		this.setSize(430, 550);
 		this.setResizable(false);

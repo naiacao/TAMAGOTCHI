@@ -22,10 +22,15 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
+import db.GestorBD;
+
 // Juego 2: Juego de quitar monedas
 public class Juego2 extends JDialog {
 
 	private static final long serialVersionUID = 1L;
+	
+	private int idUsuario;
+	private GestorBD gestorBD = new GestorBD();
 
 	private static final int MONEDAS_INICIALES = 15;
 	private static final int MAX_QUITAR = 3;
@@ -43,8 +48,10 @@ public class Juego2 extends JDialog {
 
 
 	// Recibimos la ventana de juegos y el color de la mascota
-	public Juego2(JFrame padre, Color colorMascota) {
-		super(padre, "Juego 2 - Nim de monedas", true);
+	public Juego2(JFrame padre, Color colorMascota, int idUsuario) {
+	    super(padre, "Juego 2 - Nim de monedas", true);
+
+	    this.idUsuario = idUsuario;
 		this.setResizable(false);
 		this.setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
@@ -124,12 +131,16 @@ public class Juego2 extends JDialog {
 	}
 
 	// Constructores por defecto por si lo abro sin pasar parámetros
+	public Juego2(JFrame padre, Color colorMascota) {
+	    this(padre, colorMascota, -1);
+	}
+
 	public Juego2(JFrame padre) {
-		this(padre, new Color(255, 193, 7));
+	    this(padre, new Color(255, 193, 7), -1);
 	}
 
 	public Juego2() {
-		this(null, new Color(255, 193, 7));
+	    this(null, new Color(255, 193, 7), -1);
 	}
 
 	public static boolean esPosicionGanadora(int monedas) {
@@ -216,13 +227,24 @@ public class Juego2 extends JDialog {
 	private void terminarPartida(boolean ganaJugador) {
 		terminado = true;
 		turnoJugador = false;
+		
+		int puntos;
+		
 		if (ganaJugador) {
 			lblMensaje.setText("¡La máquina ha cogido la última! ¡Has ganado!");
 			EstadoMascota.sumarFelicidadGastandoEnergia(15);
+			puntos = 15;
 		} else {
 			lblMensaje.setText("Has cogido la última moneda... ¡Has perdido!");
 			EstadoMascota.sumarFelicidadGastandoEnergia(3);
+			puntos = 0;
 		}
+		
+		 // Guardamos la puntuación del usuario
+	    if (idUsuario != -1) {
+	        gestorBD.guardarPuntuacion(idUsuario, "Juego 2", puntos);
+	    }
+		
 		btnReiniciar.setEnabled(true);
 		actualizarBotones();
 	}
