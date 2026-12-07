@@ -17,6 +17,7 @@ import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
+import db.GestorBD;
 import domain.EstadoMascota;
 import domain.Mascota;
 
@@ -26,8 +27,16 @@ public class Comida extends JFrame {
 	 * 
 	 */
 	private static final long serialVersionUID = 1L;
+	
+	private int idUsuario;
+	private GestorBD gestorBD = new GestorBD();
 
 	public Comida() {
+	    this(-1);
+	}
+
+	public Comida(int idUsuario) {
+	    this.idUsuario = idUsuario;
 		// TODO Auto-generated constructor stub
 		String[][] alimentos = {
 				{"Pizza", "10", ""},
@@ -184,17 +193,27 @@ public class Comida extends JFrame {
 		this.setLocationRelativeTo(null);
 		this.setDefaultCloseOperation(EXIT_ON_CLOSE);
 	}
-    private void cambiarUsuario() {
-		// TODO Auto-generated method stub
-    	 new PrimeraVentana().setVisible(true);
-    	  this.dispose();
-	}
+    
+    /** Guarda el estado actual de la mascota. */
+    private void guardarEstado() {
+        if (idUsuario != -1) {
+            gestorBD.guardarMascota(idUsuario);
+        }
+    }
 
 	/** Vuelve a la pantalla principal. dispose() cierra SOLO esta ventana. */
     private void irAInicio() {
-    	    new Inicio().setVisible(true);
-    	    this.dispose();
-    	
+        	guardarEstado();
+        	new Inicio(idUsuario, EstadoMascota.getColor()).setVisible(true);
+            this.dispose();
+    }
+    
+    /** Vuelve a la pantalla de login para cambiar de usuario. */
+    private void cambiarUsuario() {
+        guardarEstado();
+
+        new PrimeraVentana().setVisible(true);
+        this.dispose();
     }
 
     /** Cierra el juego entero, pidiendo confirmacion antes. */
@@ -207,6 +226,7 @@ public class Comida extends JFrame {
                 JOptionPane.QUESTION_MESSAGE);
 
         if (opcion == JOptionPane.YES_OPTION) {
+        	guardarEstado();
             System.exit(0);            // termina el proceso, no solo la ventana
         }
     }

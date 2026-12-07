@@ -356,7 +356,7 @@ public class Inicio extends JFrame {
 		}
 		guardarEstado();
 		detenerHilos();
-		new Comida().setVisible(true);
+		new Comida(idUsuario).setVisible(true);
 		this.dispose();
 	}
 
@@ -407,7 +407,7 @@ public class Inicio extends JFrame {
 	private void iraPercha() {
 		guardarEstado();
 		detenerHilos();
-		new Percha(this.colorMascota).setVisible(true);
+		new Percha(this.colorMascota, idUsuario).setVisible(true);
 		this.dispose();
 	}
 	

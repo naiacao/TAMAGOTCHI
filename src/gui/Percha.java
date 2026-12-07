@@ -23,6 +23,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
+import db.GestorBD;
 import domain.ColorMascota;
 import domain.ColorRenderer;
 import domain.EstadoMascota;
@@ -30,6 +31,9 @@ import domain.EstadoMascota;
 public class Percha extends JFrame {
 
     private static final long serialVersionUID = 1L;
+    
+    private int idUsuario;
+    private GestorBD gestorBD = new GestorBD();
 
     private Font fuenteTitulo = new Font("Monospaced", Font.BOLD, 14);
     private int cantidadBotones = 9;
@@ -50,11 +54,18 @@ public class Percha extends JFrame {
     private static final int    AJUSTE_X      = 0;    // mover a izquierda (-) o derecha (+), en pixeles
     private static final int    AJUSTE_Y      = 0;    // mover arriba (-) o abajo (+), en pixeles
     private static final double MARGEN_ARRIBA = 0.30;
+    
     public Percha() {
-    	this(EstadoMascota.getColor());
+        this(EstadoMascota.getColor(), -1);
     }
 
     public Percha(Color colorInicial) {
+        this(colorInicial, -1);
+    }
+
+    public Percha(Color colorInicial, int idUsuario) {
+        this.idUsuario = idUsuario;
+        this.colorSeleccionado = colorInicial;
     	this.colorSeleccionado = colorInicial;
         // MENU BAR (clase aparte, lo usamos en otras pantallas tb, si queremos poner el menu en otra pantalla ponemos esto
         // siempre vamos a tener que añadirlo ANTES de setSize(), porque la barra ocupa altura y como que si no no va.
@@ -228,17 +239,29 @@ public class Percha extends JFrame {
 	// ACCIONES DE LA PANTALLA, siempre que invoquemos un menu, vamos a tener que meter como actua cada opcion en esta clase.
     //Por que tal vez en el menu de la pantalla de inico tenemos que cambiar el ir a Inicio por no hacer nada, por que como ya estamos
     //ahi no vamos a querer que nos lo cambie. 
+	
+	private void guardarEstado() {
+	    if (idUsuario != -1) {
+	        EstadoMascota.setColor(colorSeleccionado);
+	        EstadoMascota.setGorro(gorroActual);
 
-    private void cambiarUsuario() {
-		// TODO Auto-generated method stub
-    	 new PrimeraVentana().setVisible(true);
-    	  this.dispose();
+	        gestorBD.guardarMascota(idUsuario);
+	    }
+	}
+
+	/** Vuelve a la pantalla de login para cambiar de usuario. */
+	private void cambiarUsuario() {
+	    guardarEstado();
+
+	    new PrimeraVentana().setVisible(true);
+	    this.dispose();
     	  //Mas adelante mirar si queremos que un usuario empiece sin gorro poner
     	  //EstadoMascota.setGorro(null);
 	}
 
 	/** Vuelve a la pantalla principal. dispose() cierra SOLO esta ventana. */
     private void irAInicio() {
+    		guardarEstado();
     	    new Inicio(this.colorSeleccionado).setVisible(true);
     	    this.dispose();
     	
@@ -254,6 +277,7 @@ public class Percha extends JFrame {
                 JOptionPane.QUESTION_MESSAGE);
 
         if (opcion == JOptionPane.YES_OPTION) {
+        	guardarEstado();
             System.exit(0);            // termina el proceso, no solo la ventana
         }
     }
