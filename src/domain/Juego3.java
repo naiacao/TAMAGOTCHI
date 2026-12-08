@@ -1,411 +1,409 @@
 package domain;
 
+import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
-import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
+import java.awt.GridLayout;
 import java.awt.Insets;
-import java.awt.RenderingHints;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.awt.event.KeyAdapter;
-import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Random;
 
+import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.Timer;
+import javax.swing.SwingConstants;
 
 import db.GestorBD;
 
-// Juego 3 - Snake, la idea de este juego está sacada de un tutorial de Youtube
-public class Juego3 extends JDialog {
+//Juego 3: Buscaminas -> Basado en el tutorial de YouTube "Minesweeper in Java" (Kenny Yip Coding)
 
+//Adaptado al proyecto: ventana JDialog en vez de JFrame, integración con la mascota (EstadoMascota) 
+//y guardado de puntuaciones en la base de datos. Partes del código corregidas y completadas con apoyo de ChatGPT
+public class Juego3 extends JDialog {
 	private static final long serialVersionUID = 1L;
-	
+
+	//para la base de datos: guardar puntos del usuario
 	private int idUsuario;
 	private GestorBD gestorBD = new GestorBD();
 
-	// Le paso la ventana de los juegos y el color y idusuario para la mascota
+	//constantes del juego
+	private static final int FILAS = 10;
+	private static final int COLUMNAS = 10;
+	private static final int NUM_MINAS = 10;
+
+	//componentes
+	private JLabel lblMensaje;
+	private JPanel panelTablero;
+	private JButton btnReiniciar;
+	private JButton btnSalir;
+
+	//casillas
+	private Casilla[][] tablero = new Casilla[FILAS][COLUMNAS];
+
+	//lista casillas con minas
+	private ArrayList<Casilla> listaMinas = new ArrayList<Casilla>();
+
+	//posiciones aleatorias
+	private Random random = new Random();
+
+	//variables de la partida
+	private int casillasDescubiertas;
+	private boolean terminado;
+
+	//clase interna para cada casilla del tablero
+	private class Casilla extends JButton {
+		private static final long serialVersionUID = 1L;
+
+		private int fila;
+		private int columna;
+		private boolean mina;
+		private boolean descubierta;
+		private boolean marcada;
+		private int minasAlrededor;
+
+		public Casilla(int fila, int columna) {
+			this.fila = fila;
+			this.columna = columna;
+			this.mina = false;
+			this.descubierta = false;
+			this.marcada = false;
+			this.minasAlrededor = 0;
+		}
+
+		public int getFila() { return fila; }
+		public int getColumna() { return columna; }
+
+		public boolean isMina() { return mina; }
+		public void setMina(boolean mina) { this.mina = mina; }
+
+		public boolean isDescubierta() { return descubierta; }
+		public void setDescubierta(boolean descubierta) { this.descubierta = descubierta; }
+
+		public boolean isMarcada() { return marcada; }
+		public void setMarcada(boolean marcada) { this.marcada = marcada; }
+
+		public int getMinasAlrededor() { return minasAlrededor; }
+		public void setMinasAlrededor(int minasAlrededor) { this.minasAlrededor = minasAlrededor; }
+	}
+
+	//constructor
 	public Juego3(JFrame padre, Color colorMascota, int idUsuario) {
-	    super(padre, "Juego 3 - Snake Tamagotchi", true);
+		super(padre, "Juego 3 - Buscaminas", true);
 
-	    this.idUsuario = idUsuario;
-	    this.setResizable(false);
+		this.idUsuario = idUsuario;
 
-	    PanelJuego panelJuego = new PanelJuego(380, 480, colorMascota);
-	    this.add(panelJuego);
-	    this.pack();
-	    this.setLocationRelativeTo(padre);
+		//ventana
+		this.setResizable(false);
+		this.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
+
+		//panel principal
+		JPanel principal = new JPanel(new BorderLayout(10, 10));
+		principal.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+		principal.setBackground(new Color(245, 240, 255));
+
+		//texto panel
+		lblMensaje = new JLabel("", SwingConstants.CENTER);
+		lblMensaje.setFont(new Font("Sans Serif", Font.BOLD, 16));
+		principal.add(lblMensaje, BorderLayout.NORTH);
+
+		//panel de casillas
+		panelTablero = new JPanel(new GridLayout(FILAS, COLUMNAS, 2, 2));
+
+		//crear las 100 casillas
+		for (int fila = 0; fila < FILAS; fila++) {
+			for (int columna = 0; columna < COLUMNAS; columna++) {
+
+				Casilla casilla = new Casilla(fila, columna);
+				tablero[fila][columna] = casilla;
+
+				casilla.setFocusable(false);
+				casilla.setMargin(new Insets(0, 0, 0, 0));
+				casilla.setFont(new Font("Arial", Font.BOLD, 18));
+				casilla.setBackground(new Color(210, 210, 210));
+
+				//listener de clic izquierdo o clic derecho
+				casilla.addMouseListener(new MouseAdapter() {
+					@Override
+					public void mousePressed(MouseEvent e) {
+						if (terminado) {
+							return;
+						}
+
+						Casilla pulsada = (Casilla) e.getSource();
+
+						//clic izquierdo: descubrir casilla
+						if (e.getButton() == MouseEvent.BUTTON1) {
+							if (!pulsada.isDescubierta() && !pulsada.isMarcada()) {
+								descubrirCasilla(pulsada.getFila(), pulsada.getColumna());
+							}
+						}
+
+						//clic derecho: poner o quitar bandera
+						if (e.getButton() == MouseEvent.BUTTON3) {
+							ponerBandera(pulsada);
+						}
+					}
+				});
+
+				panelTablero.add(casilla);
+			}
+		}
+
+		principal.add(panelTablero, BorderLayout.CENTER);
+
+		//panel inferior botones
+		JPanel panelBotones = new JPanel(new GridLayout(1, 2, 10, 0));
+		panelBotones.setOpaque(false);
+
+		btnReiniciar = new JButton("Jugar otra vez");
+		btnSalir = new JButton("Salir");
+
+		btnReiniciar.setCursor(new Cursor(Cursor.HAND_CURSOR));
+		btnSalir.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+		btnReiniciar.addActionListener(e -> reiniciarJuego());
+		btnSalir.addActionListener(e -> salir());
+
+		panelBotones.add(btnReiniciar);
+		panelBotones.add(btnSalir);
+
+		principal.add(panelBotones, BorderLayout.SOUTH);
+
+		//añadir el panel a la ventana
+		this.add(principal);
+		this.setSize(520, 570);
+		this.setLocationRelativeTo(padre);
+
+		//si le da a la X igual que botón salir
+		this.addWindowListener(new WindowAdapter() {
+			@Override
+			public void windowClosing(WindowEvent e) {
+				salir();
+			}
+		});
+
+		//empezar una partida
+		empezarPartida();
 	}
-	
+
+	//constructores adicionales
 	public Juego3(JFrame padre, Color colorMascota) {
-	    this(padre, colorMascota, -1);
+		this(padre, colorMascota, -1);
 	}
 
-	// Por si abro la ventana sin pasarle color (pongo amarillo por defecto)
 	public Juego3(JFrame padre) {
-	    this(padre, new Color(255, 193, 7), -1);
+		this(padre, new Color(255, 193, 7), -1);
 	}
 
 	public Juego3() {
-	    this(null, new Color(255, 193, 7), -1);
+		this(null, new Color(255, 193, 7), -1);
 	}
 
-	// El panel del juego
-	private class PanelJuego extends JPanel implements ActionListener {
-		private static final long serialVersionUID = 1L;
+	//tablero para partida nueva
+	private void empezarPartida() {
+		casillasDescubiertas = 0;
+		terminado = false;
+		listaMinas.clear();
 
-		// El tamaño del tablero y las casillas (de 20x20 px cada una)
-		private final int ancho;
-		private final int alto;
-		private final int tileSize = 20;
-		private Color colorMascota;
-
-		// Una clase para guardar posiciones X e Y
-		private class Tile {
-			int x;
-			int y;
-
-			Tile(int x, int y) {
-				this.x = x;
-				this.y = y;
+		//casillas vacías y activadas
+		for (int fila = 0; fila < FILAS; fila++) {
+			for (int columna = 0; columna < COLUMNAS; columna++) {
+				Casilla casilla = tablero[fila][columna];
+				casilla.setText("");
+				casilla.setEnabled(true);
+				casilla.setBackground(new Color(210, 210, 210));
+				casilla.setForeground(Color.BLACK);
+				casilla.setMina(false);
+				casilla.setDescubierta(false);
+				casilla.setMarcada(false);
+				casilla.setMinasAlrededor(0);
 			}
 		}
 
-		// Cabeza, cuerpecito y la manzana
-		private Tile snakeHead;
-		private List<Tile> snakeBody;
-		private Tile food;
-		private Random random;
+		colocarMinas();
+		contarMinasAlrededor();
 
-		// Por dónde se va moviendo (-1, 0, 1)
-		private int velocityX;
-		private int velocityY;
+		lblMensaje.setText("Buscaminas: hay " + NUM_MINAS + " minas. ¡Evítalas!");
+		btnReiniciar.setEnabled(false);
+	}
 
-		// Control de estados y los puntos
-		private boolean iniciado = false;
-		private boolean pausado = false;
-		private boolean gameOver = false;
-		private int puntuacion = 0;
+	//coloca las minas en casillas aleatorias
+	private void colocarMinas() {
+		int minasColocadas = 0;
 
-		// Los botones de arriba
-		private JButton btnPausa;
-		private JButton btnSalir;
+		while (minasColocadas < NUM_MINAS) {
+			int fila = random.nextInt(FILAS);
+			int columna = random.nextInt(COLUMNAS);
 
-		// El timer que va moviendo todo todo el rato
-		private Timer gameLoop;
+			Casilla casilla = tablero[fila][columna];
 
-		public PanelJuego(int ancho, int alto, Color colorMascota) {
-			this.ancho = ancho;
-			this.alto = alto;
-			// Si por lo que sea no viene color, le meto un amarillo estándar
-			this.colorMascota = (colorMascota != null) ? colorMascota : new Color(255, 193, 7);
-
-			this.setPreferredSize(new Dimension(ancho, alto));
-			this.setBackground(new Color(20, 25, 30)); // Fondo oscurito arcade
-			this.setLayout(null);
-			this.setFocusable(true);
-
-			random = new Random();
-			snakeHead = new Tile(9, 12);
-			snakeBody = new ArrayList<>();
-			food = new Tile(10, 10);
-			placeFood(); // Coloco la primera manzana
-
-			// De salida arranca tirando hacia la derecha
-			velocityX = 1;
-			velocityY = 0;
-
-			// --- Botón de Pausa ---
-			btnPausa = new JButton("||");
-			btnPausa.setFont(new Font("SansSerif", Font.BOLD, 12));
-			btnPausa.setBounds(ancho - 105, 10, 45, 30);
-			btnPausa.setMargin(new Insets(0, 0, 0, 0)); // Quito los márgenes feos para que no salgan los 3 puntos
-			btnPausa.setFocusable(false); // Clave: false para que no me robe los controles del teclado mientras juego
-			btnPausa.setCursor(new Cursor(Cursor.HAND_CURSOR));
-			btnPausa.setToolTipText("Pausar / Reanudar");
-
-			btnPausa.addActionListener(new ActionListener() {
-				@Override
-				public void actionPerformed(ActionEvent e) {
-					if (iniciado && !gameOver) {
-						pausado = !pausado;
-						btnPausa.setText(pausado ? ">" : "||");
-						repaint();
-					}
-				}
-			});
-			this.add(btnPausa);
-
-			// --- Botón de Salir ---
-			btnSalir = new JButton("X");
-			btnSalir.setFont(new Font("SansSerif", Font.BOLD, 14));
-			btnSalir.setBounds(ancho - 55, 10, 45, 30);
-			btnSalir.setMargin(new Insets(0, 0, 0, 0));
-			btnSalir.setFocusable(false); // Mismo truco del foco aquí
-			btnSalir.setCursor(new Cursor(Cursor.HAND_CURSOR));
-			btnSalir.setToolTipText("Salir al menú de juegos");
-
-			btnSalir.addActionListener(new ActionListener() {
-				@Override
-				public void actionPerformed(ActionEvent e) {
-					if (!gameOver && puntuacion > 0) {
-						EstadoMascota.sumarFelicidadGastandoEnergia(puntuacion/2);
-					} else {
-						EstadoMascota.registrarActividadJuego();
-					}
-					if (gameLoop != null) {
-						gameLoop.stop();
-					}
-					Juego3.this.dispose();
-				}
-			});
-			this.add(btnSalir);
-
-			// Los controles del teclado (Flechas o WASD)
-			this.addKeyListener(new KeyAdapter() {
-				@Override
-				public void keyPressed(KeyEvent e) {
-					int key = e.getKeyCode();
-
-					// El espacio solo para empezar o volver a jugar tras morir
-					if (!iniciado && key == KeyEvent.VK_SPACE) {
-						iniciado = true;
-						return;
-					}
-
-					if (gameOver && key == KeyEvent.VK_SPACE) {
-						reiniciarJuego();
-						return;
-					}
-
-					if (!iniciado || pausado || gameOver) return;
-
-					// Flechas o WASD (controlo que no pueda dar la vuelta sobre su propia cabeza)
-					if ((key == KeyEvent.VK_UP || key == KeyEvent.VK_W) && velocityY != 1) {
-						velocityX = 0;
-						velocityY = -1;
-					} else if ((key == KeyEvent.VK_DOWN || key == KeyEvent.VK_S) && velocityY != -1) {
-						velocityX = 0;
-						velocityY = 1;
-					} else if ((key == KeyEvent.VK_LEFT || key == KeyEvent.VK_A) && velocityX != 1) {
-						velocityX = -1;
-						velocityY = 0;
-					} else if ((key == KeyEvent.VK_RIGHT || key == KeyEvent.VK_D) && velocityX != -1) {
-						velocityX = 1;
-						velocityY = 0;
-					}
-				}
-			});
-
-			// La velocidad del juego: un tick cada 100ms
-			gameLoop = new Timer(100, this);
-			gameLoop.start();
-		}
-
-		// Para colocar la manzana en un sitio random sin liarla
-		private void placeFood() {
-			int cols = ancho / tileSize;
-			int rows = alto / tileSize;
-
-			boolean colocada = false;
-			while (!colocada) {
-				int fx = random.nextInt(cols);
-				int fy = random.nextInt(rows);
-
-				// Que no aparezca arriba del todo para que no la tapen los botones
-				if (fy < 3) continue;
-
-				// Si justo cae donde está la serpiente, vuelvo a probar
-				boolean solapada = (snakeHead.x == fx && snakeHead.y == fy);
-				for (Tile part : snakeBody) {
-					if (part.x == fx && part.y == fy) {
-						solapada = true;
-						break;
-					}
-				}
-
-				if (!solapada) {
-					food.x = fx;
-					food.y = fy;
-					colocada = true;
-				}
-			}
-		}
-
-		// Limpio todo para empezar de cero
-		private void reiniciarJuego() {
-			if (EstadoMascota.getEnergia() <= 0 || EstadoMascota.getHambre() <= 0) {
-				gameLoop.stop();
-				JOptionPane.showMessageDialog(
-						Juego3.this,
-						"Tu mascota no puede seguir jugando: necesita comer o descansar.",
-						"Sin fuerzas",
-						JOptionPane.WARNING_MESSAGE);
-				Juego3.this.dispose();
-				return;
-			}
-			snakeHead = new Tile(9, 12);
-			snakeBody.clear();
-			placeFood();
-			velocityX = 1;
-			velocityY = 0;
-			puntuacion = 0;
-			gameOver = false;
-			pausado = false;
-			iniciado = true;
-			btnPausa.setText("||");
-		}
-		
-		private void finalizarPartida() {
-		    if (!gameOver) {
-		        gameOver = true;
-		        EstadoMascota.sumarFelicidadGastandoEnergia(puntuacion / 2);
-
-		        if (idUsuario != -1) {
-		            gestorBD.guardarPuntuacion(idUsuario, "Juego 3", puntuacion);
-		        }
-		    }
-		}
-
-		// Toda la lógica de mover, comer y morir
-		private void mover() {
-			if (!iniciado || pausado || gameOver) return;
-
-			// ¿Nos hemos comido la manzana?
-			if (collision(snakeHead, food)) {
-				snakeBody.add(new Tile(food.x, food.y)); // Sumamos cuerpo
-				puntuacion += 10;
-				placeFood(); // Otra manzana
+			//si ya tiene mina, volvemos a tirar
+			if (casilla.isMina()) {
+				continue;
 			}
 
-			// El cuerpo va siguiendo el camino de la cabeza
-			for (int i = snakeBody.size() - 1; i >= 0; i--) {
-				Tile part = snakeBody.get(i);
-				if (i == 0) {
-					part.x = snakeHead.x;
-					part.y = snakeHead.y;
-				} else {
-					Tile prevPart = snakeBody.get(i - 1);
-					part.x = prevPart.x;
-					part.y = prevPart.y;
-				}
+			casilla.setMina(true);
+			listaMinas.add(casilla);
+			minasColocadas++;
+		}
+	}
+
+	//cuenta las minas de alrededor de cada casilla y las guarda
+	private void contarMinasAlrededor() {
+		for (int fila = 0; fila < FILAS; fila++) {
+			for (int columna = 0; columna < COLUMNAS; columna++) {
+				tablero[fila][columna].setMinasAlrededor(contarMinas(fila, columna));
 			}
+		}
+	}
 
-			// Muevo la cabeza
-			snakeHead.x += velocityX;
-			snakeHead.y += velocityY;
+	//cuenta de minas alrededor de una casilla
+	private int contarMinas(int fila, int columna) {
+		int contador = 0;
 
-			// ¿Nos hemos mordido la cola? Game over
-			for (int i = 0; i < snakeBody.size(); i++) {
-				if (collision(snakeHead, snakeBody.get(i))) {
-					if (!gameOver) {
-						finalizarPartida();
+		for (int f = fila - 1; f <= fila + 1; f++) {
+			for (int c = columna - 1; c <= columna + 1; c++) {
+
+				//comprobar que la posición está dentro del tablero
+				if (f >= 0 && f < FILAS && c >= 0 && c < COLUMNAS) {
+					if (tablero[f][c].isMina()) {
+						contador++;
 					}
 				}
 			}
+		}
+		return contador;
+	}
 
-			// ¿Choque contra la pared? Game over
-			if (snakeHead.x < 0 || snakeHead.x >= (ancho / tileSize) ||
-				snakeHead.y < 0 || snakeHead.y >= (alto / tileSize)) {
-				if (!gameOver) {
-					finalizarPartida();
-				}
-			}
+	//descubre una casilla (y las vecinas si no tiene minas cerca)
+	private void descubrirCasilla(int fila, int columna) {
+		//fuera del tablero
+		if (fila < 0 || fila >= FILAS || columna < 0 || columna >= COLUMNAS) {
+			return;
 		}
 
-		// Comprobar si dos fichas están en la misma casilla
-		private boolean collision(Tile t1, Tile t2) {
-			return t1.x == t2.x && t1.y == t2.y;
+		Casilla casilla = tablero[fila][columna];
+
+		//ya descubierta o con bandera
+		if (casilla.isDescubierta() || casilla.isMarcada()) {
+			return;
 		}
 
-		@Override
-		public void actionPerformed(ActionEvent e) {
-			mover();
-			repaint();
+		//pisar una mina: pierde
+		if (casilla.isMina()) {
+			casilla.setDescubierta(true);
+			terminarPartida(false);
+			return;
 		}
 
-		@Override
-		protected void paintComponent(Graphics g) {
-			super.paintComponent(g);
-			Graphics2D g2d = (Graphics2D) g;
-			g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		//descubrir la casilla
+		casilla.setDescubierta(true);
+		casilla.setEnabled(false);
+		casilla.setBackground(Color.WHITE);
+		casillasDescubiertas++;
 
-			// Rejilla de fondo suave
-			g2d.setColor(new Color(30, 35, 42));
-			for (int i = 0; i < ancho / tileSize; i++) {
-				g2d.drawLine(i * tileSize, 0, i * tileSize, alto);
-			}
-			for (int i = 0; i < alto / tileSize; i++) {
-				g2d.drawLine(0, i * tileSize, ancho, i * tileSize);
-			}
+		if (casilla.getMinasAlrededor() > 0) {
+			casilla.setText(Integer.toString(casilla.getMinasAlrededor()));
+		} else {
+			casilla.setText("");
 
-			// --- La manzana roja ---
-			g2d.setColor(new Color(229, 57, 53));
-			g2d.fill3DRect(food.x * tileSize, food.y * tileSize, tileSize, tileSize, true);
-
-			// --- La cabeza con el color de mi mascota ---
-			g2d.setColor(this.colorMascota);
-			g2d.fill3DRect(snakeHead.x * tileSize, snakeHead.y * tileSize, tileSize, tileSize, true);
-
-			// Un ojito para que quede más mona
-			g2d.setColor(Color.BLACK);
-			g2d.fillOval(snakeHead.x * tileSize + 6, snakeHead.y * tileSize + 6, 4, 4);
-
-			// --- El cuerpo un pelín más oscuro ---
-			g2d.setColor(this.colorMascota.darker());
-			for (Tile part : snakeBody) {
-				g2d.fill3DRect(part.x * tileSize, part.y * tileSize, tileSize, tileSize, true);
-			}
-
-			// La puntuación arriba a la izquierda
-			g2d.setFont(new Font("SansSerif", Font.BOLD, 18));
-			g2d.setColor(Color.WHITE);
-			g2d.drawString("Puntos: " + puntuacion, 20, 32);
-
-			// --- Menús superpuestos (Inicio, Pausa, Game Over) ---
-			if (!iniciado) {
-				g2d.setColor(new Color(0, 0, 0, 160));
-				g2d.fillRect(0, 0, ancho, alto);
-
-				g2d.setColor(Color.WHITE);
-				g2d.setFont(new Font("SansSerif", Font.BOLD, 22));
-				g2d.drawString("SNAKE TAMAGOTCHI", ancho / 2 - 110, alto / 2 - 40);
-				g2d.setFont(new Font("SansSerif", Font.PLAIN, 14));
-				g2d.drawString("Muévete: FLECHAS / WASD", ancho / 2 - 95, alto / 2 + 5);
-				g2d.setFont(new Font("SansSerif", Font.BOLD, 15));
-				g2d.setColor(Color.YELLOW);
-				g2d.drawString("Pulsa ESPACIO para jugar", ancho / 2 - 95, alto / 2 + 55);
-			} else if (pausado) {
-				g2d.setColor(new Color(0, 0, 0, 150));
-				g2d.fillRect(0, 0, ancho, alto);
-
-				g2d.setColor(Color.WHITE);
-				g2d.setFont(new Font("SansSerif", Font.BOLD, 26));
-				g2d.drawString("PAUSA", ancho / 2 - 45, alto / 2 - 10);
-				g2d.setFont(new Font("SansSerif", Font.PLAIN, 14));
-				g2d.drawString("Haz clic en > para continuar", ancho / 2 - 95, alto / 2 + 25);
-			} else if (gameOver) {
-				g2d.setColor(new Color(0, 0, 0, 170));
-				g2d.fillRect(0, 0, ancho, alto);
-
-				g2d.setColor(Color.RED);
-				g2d.setFont(new Font("SansSerif", Font.BOLD, 26));
-				g2d.drawString("¡GAME OVER!", ancho / 2 - 85, alto / 2 - 20);
-
-				g2d.setColor(Color.WHITE);
-				g2d.setFont(new Font("SansSerif", Font.PLAIN, 15));
-				g2d.drawString("Puntuación final: " + puntuacion, ancho / 2 - 70, alto / 2 + 10);
-				g2d.drawString("Pulsa ESPACIO para reiniciar", ancho / 2 - 105, alto / 2 + 35);
-			}
+			//descubrir las 8 vecinas
+			descubrirCasilla(fila - 1, columna - 1);
+			descubrirCasilla(fila - 1, columna);
+			descubrirCasilla(fila - 1, columna + 1);
+			descubrirCasilla(fila, columna - 1);
+			descubrirCasilla(fila, columna + 1);
+			descubrirCasilla(fila + 1, columna - 1);
+			descubrirCasilla(fila + 1, columna);
+			descubrirCasilla(fila + 1, columna + 1);
 		}
+
+		//ganar cuando se descubren todas las que no tienen mina
+		if (casillasDescubiertas == FILAS * COLUMNAS - NUM_MINAS) {
+			terminarPartida(true);
+		}
+	}
+
+	//pone una bandera en la casilla o la quita si ya tenía
+	private void ponerBandera(Casilla casilla) {
+		//solo se ponen en casillas no descubiertas
+		if (casilla.isDescubierta()) {
+			return;
+		}
+
+		if (casilla.isMarcada()) {
+			casilla.setMarcada(false);
+			casilla.setText("");
+			casilla.setForeground(Color.BLACK);
+		} else {
+			casilla.setMarcada(true);
+			casilla.setText("F");
+			casilla.setForeground(Color.RED);
+		}
+	}
+
+	//muestra todo cuando el jugador pierde
+	private void mostrarMinas() {
+		for (int i = 0; i < listaMinas.size(); i++) {
+			Casilla casilla = listaMinas.get(i);
+			casilla.setText("*");
+			casilla.setForeground(Color.RED);
+			casilla.setEnabled(false);
+		}
+	}
+
+	//terminar partida y guardar resultado
+	private void terminarPartida(boolean ganaJugador) {
+		terminado = true;
+
+		int puntos;
+
+		if (ganaJugador) {
+			lblMensaje.setText("¡Has ganado!");
+			EstadoMascota.sumarFelicidadGastandoEnergia(15);
+			puntos = 15;
+		} else {
+			lblMensaje.setText("¡Has perdido! Has pisado una mina");
+			mostrarMinas();
+			EstadoMascota.sumarFelicidadGastandoEnergia(3);
+			puntos = 0;
+		}
+
+		//guardar puntuación
+		if (idUsuario != -1) {
+			gestorBD.guardarPuntuacion(idUsuario, "Juego3", puntos);
+		}
+
+		btnReiniciar.setEnabled(true);
+	}
+
+	//reinicia el juego si la mascota tiene energía y hambre suficientes
+	private void reiniciarJuego() {
+		if (EstadoMascota.getEnergia() <= 0 || EstadoMascota.getHambre() <= 0) {
+			JOptionPane.showMessageDialog(this, "La mascota no puede seguir jugando: necesita comer o descansar.",
+					"Sin fuerzas", JOptionPane.WARNING_MESSAGE);
+			salir();
+			return;
+		}
+
+		empezarPartida();
+	}
+
+	//cierra la ventana
+	private void salir() {
+		if (!terminado) {
+			EstadoMascota.registrarActividadJuego();
+		}
+
+		this.dispose();
 	}
 }
