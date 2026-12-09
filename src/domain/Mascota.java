@@ -1,34 +1,51 @@
 package domain;
 
 public class Mascota {
-    // Variables de estado (0 a 100)
-    public static int hambre = 50;
-    public static int energia = 80;
-    public static int felicidad = 70;
+    private int hambre;
+    private int energia;
+    private int felicidad;
+    private String nombre;
 
-    // Método para sumar comida (máximo 100)
-    public static void alimentar(int puntos) {
+    public Mascota() {
+        this.nombre = "";
+        this.hambre = 50;
+        this.energia = 80;
+        this.felicidad = 70;
+    }
+
+
+    public Mascota(String nombre) {
+        this();
+        this.nombre = nombre;
+    }
+
+    public void alimentar(int puntos) {
         hambre += puntos;
         if (hambre > 100) {
-            hambre = 100; // No puede superar 100
+            hambre = 100;
         }
     }
 
-    // Método para restar comida con el paso del tiempo (mínimo 0)
-    public static void reducirHambre(int puntos) {
+    public void reducirHambre(int puntos) {
         hambre -= puntos;
         if (hambre < 0) {
-            hambre = 0; // No puede bajar de 0
+            hambre = 0;
         }
     }
 
-	public Integer getHambre() {
-		// TODO Auto-generated method stub
-		return hambre;
-	}
+    public Integer getHambre() {
+        return hambre;
+    }
 
-	public void setHambre(int i) {
-		// TODO Auto-generated method stub
-		hambre = i;
-	}
+    public void setHambre(int i) {
+        hambre = i;
+    }
+
+    public int getEnergia() {
+        return energia;
+    }
+
+    public String getNombre() {
+        return nombre;
+    }
 }

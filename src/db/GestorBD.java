@@ -10,9 +10,11 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import java.util.logging.Logger;
 
 import domain.EstadoMascota;
+import domain.Mascota;
 
 public class GestorBD {
 	
@@ -24,8 +26,13 @@ public class GestorBD {
     private static Logger logger = Logger.getLogger(GestorBD.class.getName());
     
     public GestorBD() {
-		// TODO Auto-generated constructor stub
-	}
+        try {
+            conexion = conectar();   // usa el método conectar() de SQLite
+        } catch (SQLException e) {
+            System.out.println("Error al conectar: " + e.getMessage());
+        }
+    }
+
     
     //Abre una conexión y activa las claves foráneas
     private Connection conectar() throws SQLException {
@@ -331,6 +338,70 @@ public class GestorBD {
 
         return ranking;
     }
+    
+    
+    // métodos para el JUnit Test
+    // deja la tabla vacía (para el @BeforeEach / @AfterEach de los tests).    
+    private Connection conexion;
+   
+    public void borrarTodos() {
+        try (Statement st = conexion.createStatement()) {
+            st.executeUpdate("DELETE FROM PUNTUACION");
+            st.executeUpdate("DELETE FROM MASCOTA");
+            st.executeUpdate("DELETE FROM USUARIO");
+        } catch (SQLException e) {
+            System.out.println("Error en borrarTodos: " + e.getMessage());
+        }
+    }
 
+    public void cerrar() {
+        try {
+            if (conexion != null && !conexion.isClosed()) {
+                conexion.close();
+            }
+        } catch (SQLException e) {
+            System.out.println("Error al cerrar: " + e.getMessage());
+        }
+    }
 
+    public Mascota recuperarMascota(String nombre) {
+        Mascota m = null;
+        String sql = "SELECT USERNAME FROM USUARIO WHERE USERNAME = ?";
+        try (PreparedStatement ps = conexion.prepareStatement(sql)) {
+            ps.setString(1, nombre);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    m = new Mascota(rs.getString("USERNAME"));
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Error en recuperarMascota: " + e.getMessage());
+        }
+        return m;
+    }
+
+    public void borrarMascota(String nombre) {
+        String sql = "DELETE FROM USUARIO WHERE USERNAME = ?";
+        try (PreparedStatement ps = conexion.prepareStatement(sql)) {
+            ps.setString(1, nombre);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("Error en borrarMascota: " + e.getMessage());
+        }
+    }
+
+    public boolean existeMascota(String nombre) {
+        String sql = "SELECT COUNT(*) FROM USUARIO WHERE USERNAME = ?";
+        try (PreparedStatement ps = conexion.prepareStatement(sql)) {
+            ps.setString(1, nombre);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1) > 0;
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Error en existeMascota: " + e.getMessage());
+        }
+        return false;
+    }
 }

@@ -19,7 +19,6 @@ import javax.swing.Timer;
 
 import db.GestorBD;
 import domain.EstadoMascota;
-import domain.Mascota;
 
 public class Comida extends JFrame {
 
@@ -143,8 +142,9 @@ public class Comida extends JFrame {
 				}
 				
 		        int puntos = Integer.parseInt(puntosComida); // Convierte "10" a int 10
-		        Mascota.alimentar(puntos); // Suma los puntos a la mascota
-		        EstadoMascota.setHambre(EstadoMascota.getHambre() + puntos);
+		        int nuevo = EstadoMascota.getHambre() + puntos; // hambre con tope de 100
+		        EstadoMascota.setHambre(Math.min(nuevo, 100));
+		        EstadoMascota.setHambre(EstadoMascota.getHambre() + puntos); // Suma los puntos a la mascota
 		        EstadoMascota.setEnergia(EstadoMascota.getEnergia() + puntos / 2);
 		        
 		        comidaBoca.setIcon(new ImageIcon(ftBien)); //poner la imagen en la boca
