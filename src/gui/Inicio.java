@@ -37,6 +37,9 @@ import domain.PanelOscuro;
 public class Inicio extends JFrame {
 
 	private static final long serialVersionUID = 1L;
+	
+	// bocata hola q tal
+	private JLabel globoSaludo;
 
 	// Identificador del usuario que ha iniciado sesión
 	private int idUsuario;
@@ -132,6 +135,17 @@ public class Inicio extends JFrame {
 		imagenMascota.setPreferredSize(new Dimension(200, 180));
 		imagenMascota.setOpaque(true);
 		imagenMascota.setBackground(new Color(235, 235, 235));
+		
+		imagenMascota = new JLabel("", SwingConstants.CENTER);
+		imagenMascota.setPreferredSize(new Dimension(200, 180));
+		imagenMascota.setOpaque(true);
+		imagenMascota.setBackground(new Color(235, 235, 235));
+
+		// Globo de texto encima de la mascota (como el ÑAM de Comida)
+		imagenMascota.setLayout(new FlowLayout(FlowLayout.LEFT, 5, 5));
+		globoSaludo = new JLabel("");
+		globoSaludo.setOpaque(false);
+		imagenMascota.add(globoSaludo);
 
 		JPanel zonaMascota = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 5));
 		zonaMascota.add(imagenMascota);
@@ -190,21 +204,25 @@ public class Inicio extends JFrame {
 		//Mouse listener para el tamagochi
 		imagenMascota.setCursor(new Cursor(Cursor.HAND_CURSOR));
 		imagenMascota.addMouseListener(new MouseAdapter() {
-			@Override
-			public void mouseClicked(MouseEvent e) {
-				if (hiloenergia.isDormido()) {
-					JOptionPane.showMessageDialog(
-							Inicio.this,
-							"Zzz... (Está durmiendo)",
-							"Mascota",
-							JOptionPane.INFORMATION_MESSAGE);
-				} else {
-					JOptionPane.showMessageDialog(
-							Inicio.this,
-							"¡Holaaa! ¿Qué tal?",
-							"Mascota",
-							JOptionPane.INFORMATION_MESSAGE);
-				}
+			
+			 @Override
+			public void mouseEntered(MouseEvent e) {
+				// TODO Auto-generated method stub
+				 if (hiloenergia.isDormido()) {
+			            mostrarGlobo("Zzz... (Está durmiendo)");
+			        } else {
+			            mostrarGlobo("¡Holaaa! ¿Qué tal?");
+			        }
+	
+			}
+			 
+			 @Override
+			public void mouseExited(MouseEvent e) {
+				// TODO Auto-generated method stub
+				 globoSaludo.setText("");
+				 globoSaludo.setOpaque(false);
+				 globoSaludo.setBorder(null);
+				 imagenMascota.repaint();
 			}
 		});
 		
@@ -414,6 +432,15 @@ public class Inicio extends JFrame {
 	private void abrirRanking() {
 		Ranking ranking = new Ranking(this);
 		ranking.setVisible(true);
+	}
+	
+	private void mostrarGlobo(String texto) {
+	    globoSaludo.setText(texto);
+	    globoSaludo.setBackground(Color.white);
+	    globoSaludo.setOpaque(true);
+	    globoSaludo.setBorder(BorderFactory.createCompoundBorder(
+	            BorderFactory.createLineBorder(Color.BLACK, 1),
+	            BorderFactory.createEmptyBorder(2, 6, 2, 6)));
 	}
 
 	public void setColorSeleccionado(Color colorMascota) {

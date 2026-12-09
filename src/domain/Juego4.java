@@ -319,11 +319,11 @@ public class Juego4 extends JDialog {
 			victorias++;
 			EstadoMascota.sumarFelicidadGastandoEnergia(15);
 			textLabel.setText("¡Ganaste! (+15 felicidad)");
-			puntos = 1;
+			puntos = 15;
 		} else {
 			EstadoMascota.sumarFelicidadGastandoEnergia(3);
 			textLabel.setText("¡Ganó O! Pulsa ↻");
-			puntos = 0;
+			puntos = 8;
 		}
 		
 		if (idUsuario != -1) {

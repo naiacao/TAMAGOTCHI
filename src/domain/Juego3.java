@@ -363,27 +363,29 @@ public class Juego3 extends JDialog {
 
 	//terminar partida y guardar resultado
 	private void terminarPartida(boolean ganaJugador) {
-		terminado = true;
+		  if (terminado) {
+		        return;
+		    }
+		  terminado = true;
 
-		int puntos;
+		  int puntos;
 
-		if (ganaJugador) {
-			lblMensaje.setText("¡Has ganado!");
-			EstadoMascota.sumarFelicidadGastandoEnergia(15);
-			puntos = 15;
-		} else {
-			lblMensaje.setText("¡Has perdido! Has pisado una mina");
-			mostrarMinas();
-			EstadoMascota.sumarFelicidadGastandoEnergia(3);
-			puntos = 0;
-		}
+		  if (ganaJugador) {
+			  lblMensaje.setText("¡Has ganado!");
+		      EstadoMascota.sumarFelicidadGastandoEnergia(15);
+		      puntos = 15;
+		  } else {
+		      lblMensaje.setText("¡Has perdido! Has pisado una mina");
+		      mostrarMinas();
+		      EstadoMascota.sumarFelicidadGastandoEnergia(3);
+		      puntos = 0;
+		  }
 
-		//guardar puntuación
-		if (idUsuario != -1) {
-			gestorBD.guardarPuntuacion(idUsuario, "Juego3", puntos);
-		}
+		  if (idUsuario != -1) {
+		      gestorBD.guardarPuntuacion(idUsuario, "Juego 3", puntos);
+		  }
 
-		btnReiniciar.setEnabled(true);
+		  btnReiniciar.setEnabled(true);
 	}
 
 	//reinicia el juego si la mascota tiene energía y hambre suficientes

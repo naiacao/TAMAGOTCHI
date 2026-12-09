@@ -16,7 +16,7 @@ import domain.EstadoMascota;
 
 public class GestorBD {
 	
-	//En este ruta se gaurda el archivo de la bd
+	//En este ruta se guarda el archivo de la bd
 	private static final String SQLITE_FILE = "resources/db/tamagotchi.db";
 	//Conecta Java con SQL
     protected static final String CONNECTION_STRING = "jdbc:sqlite:" + SQLITE_FILE;
@@ -266,10 +266,9 @@ public class GestorBD {
             ps.setInt(5, EstadoMascota.getFelicidad());
             ps.setInt(6, idUsuario);
 
-            ps.executeUpdate();
-            
-            if(ps.executeUpdate() != 1) {
-            	System.out.println("ERROR al actualizar");
+            int filas = ps.executeUpdate();
+            if (filas != 1) {
+                System.out.println("ERROR al actualizar");
             }
 
         } catch (SQLException e) {
@@ -290,7 +289,11 @@ public class GestorBD {
             ps.setInt(2, puntos);
             ps.setInt(3, idUsuario);
 
-            ps.executeUpdate();
+            int filas = ps.executeUpdate();
+            if (filas != 1) {
+                System.out.println("NO SE GUARDÓ la puntuación: usuario=" + idUsuario
+                        + ", juego=" + juego + ", puntos=" + puntos);
+            }
 
         } catch (SQLException e) {
             logger.severe("Error al guardar la puntuación: " + e.getMessage());
