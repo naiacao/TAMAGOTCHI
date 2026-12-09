@@ -127,6 +127,11 @@ public class JuegosClase extends JFrame {
 			}
 		});
 		
+		// --- EVENTO JUEGO 5: colores ---
+		btnJuego7.addActionListener(e -> {
+			Juego5 dialog = new Juego5(JuegosClase.this, colorMascota);
+			dialog.setVisible(true);
+		});
 
 
 		panelJuegos.add(btnJuego1);
