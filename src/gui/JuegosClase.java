@@ -21,6 +21,7 @@ import domain.Juego1;
 import domain.Juego2;
 import domain.Juego3;
 import domain.Juego4;
+import domain.Juego5;
 
 // Mi pantalla del menú principal con la selección de los 4 minijuegos
 public class JuegosClase extends JFrame {
@@ -78,13 +79,17 @@ public class JuegosClase extends JFrame {
 		panelPrincipal.add(lblTitulo, BorderLayout.NORTH);
 
 		// --- PANEL DE BOTONES DE LOS MINIJUEGOS ---
-		JPanel panelJuegos = new JPanel(new GridLayout(4, 1, 10, 12));
+		JPanel panelJuegos = new JPanel(new GridLayout(7, 1, 10, 12));
 		panelJuegos.setBorder(BorderFactory.createTitledBorder("Selecciona un juego"));
 
-		BotonRedondo btnJuego1 = new BotonRedondo("JUEGO 1", new Color(63, 143, 208), new Color(31, 92, 143));
-		BotonRedondo btnJuego2 = new BotonRedondo("JUEGO 2", new Color(76, 175, 80), new Color(46, 125, 50));
-		BotonRedondo btnJuego3 = new BotonRedondo("JUEGO 3", new Color(255, 193, 7), new Color(199, 145, 0));
-		BotonRedondo btnJuego4 = new BotonRedondo("JUEGO 4", new Color(171, 71, 188), new Color(123, 31, 162));
+		BotonRedondo btnJuego1 = new BotonRedondo("Flappy Bird", new Color(63, 143, 208), new Color(31, 92, 143));
+		BotonRedondo btnJuego2 = new BotonRedondo("Monedas", new Color(76, 175, 80), new Color(46, 125, 50));
+		BotonRedondo btnJuego3 = new BotonRedondo("Buscaminas", new Color(255, 193, 7), new Color(199, 145, 0));
+		BotonRedondo btnJuego4 = new BotonRedondo("TicTacToe", new Color(171, 71, 188), new Color(123, 31, 162));
+		BotonRedondo btnJuego5 = new BotonRedondo("Memory", new Color(239, 83, 80), new Color(183, 28, 28));
+		BotonRedondo btnJuego6 = new BotonRedondo("Sudoky", new Color(0, 172, 193), new Color(0, 121, 145));
+		BotonRedondo btnJuego7 = new BotonRedondo("Colores", new Color(255, 152, 0), new Color(200, 110, 0));
+ 
 
 		// --- EVENTO JUEGO 1: Flappy Bird ---
 		btnJuego1.addActionListener(new ActionListener() {
@@ -95,7 +100,7 @@ public class JuegosClase extends JFrame {
 			}
 		});
 
-		// --- EVENTO JUEGO 2: Space Shooter ---
+		// --- EVENTO JUEGO 2: Monedas ---
 		btnJuego2.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
@@ -104,7 +109,7 @@ public class JuegosClase extends JFrame {
 			}
 		});
 
-		// --- EVENTO JUEGO 3: Snake ---
+		// --- EVENTO JUEGO 3: Buscaminas ---
 		btnJuego3.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
@@ -121,11 +126,16 @@ public class JuegosClase extends JFrame {
 				dialog.setVisible(true);
 			}
 		});
+		
+
 
 		panelJuegos.add(btnJuego1);
 		panelJuegos.add(btnJuego2);
 		panelJuegos.add(btnJuego3);
 		panelJuegos.add(btnJuego4);
+		panelJuegos.add(btnJuego5);
+		panelJuegos.add(btnJuego6);
+		panelJuegos.add(btnJuego7);
 
 		panelPrincipal.add(panelJuegos, BorderLayout.CENTER);
 
