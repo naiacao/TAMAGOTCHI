@@ -60,7 +60,7 @@ public class Juego3 extends JDialog {
 	private boolean terminado;
 
 	//clase interna para cada casilla del tablero
-	private class Casilla extends JButton {
+	static class Casilla extends JButton {
 		private static final long serialVersionUID = 1L;
 
 		private int fila;
@@ -405,5 +405,19 @@ public class Juego3 extends JDialog {
 		}
 
 		this.dispose();
+	}
+	
+	//esto es para el test
+	public Casilla[][] getTablero() { 
+		// TODO Auto-generated method stub
+		return tablero;
+	}
+	
+	int getCasillasDescubiertas() {
+	    return casillasDescubiertas;
+	}
+
+	boolean isTerminado() {
+	    return terminado;
 	}
 }

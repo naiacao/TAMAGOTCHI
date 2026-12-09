@@ -36,3 +36,4 @@ Thumbs.db
 desktop.ini
 *.bak
 *~
+/bin_test/

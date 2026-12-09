@@ -21,4 +21,14 @@ public class Mascota {
             hambre = 0; // No puede bajar de 0
         }
     }
+
+	public Integer getHambre() {
+		// TODO Auto-generated method stub
+		return hambre;
+	}
+
+	public void setHambre(int i) {
+		// TODO Auto-generated method stub
+		hambre = i;
+	}
 }
