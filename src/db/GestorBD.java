@@ -15,6 +15,7 @@ import java.util.logging.Logger;
 
 import domain.EstadoMascota;
 import domain.Mascota;
+import domain.Usuario;
 
 public class GestorBD {
 	
@@ -338,7 +339,30 @@ public class GestorBD {
 
         return ranking;
     }
-    
+  //Obtener todos los usuarios registrados con los datos de la tabla USUARIO
+    public List<Usuario> obtenerUsuarios() {
+
+        List<Usuario> usuarios = new ArrayList<>();
+
+        String sql = "SELECT ID_USUARIO, USERNAME, CONTRASENA FROM USUARIO";
+
+        try (Connection con = conectar();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                usuarios.add(new Usuario(
+                        rs.getInt("ID_USUARIO"),
+                        rs.getString("USERNAME"),
+                        rs.getString("CONTRASENA")));
+            }
+
+        } catch (SQLException e) {
+            logger.severe("Error al obtener los usuarios: " + e.getMessage());
+        }
+
+        return usuarios;
+    }
     
     // métodos para el JUnit Test
     // deja la tabla vacía (para el @BeforeEach / @AfterEach de los tests).    
