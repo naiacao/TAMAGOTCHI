@@ -1,13 +1,10 @@
 package domain;
 
 import java.awt.Color;
-import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.Insets;
-import java.awt.RenderingHints;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyAdapter;
@@ -24,76 +21,64 @@ import javax.swing.Timer;
 
 import db.GestorBD;
 
+//Juego 1: Flappy Tamagotchi -> Basado en el clásico Flappy Bird (tutorial de YouTube "Flappy Bird in Java", Kenny Yip Coding)
+// ventana JDialog en vez de JFrame, física propia (gravedad y salto con Timer),
+
 public class Juego1 extends JDialog {
 
-	private static final long serialVersionUID = 1L;
-	
 	private int idUsuario;
 	private GestorBD gestorBD = new GestorBD();
 
+	// constructor único: ventana padre, color de la mascota e id del usuario (-1 si no hay)
 	public Juego1(JFrame padre, Color colorMascota, int idUsuario) {
-	    super(padre, "Juego 1 - Flappy Tamagotchi", true);
-	    this.idUsuario = idUsuario;
-	    this.setResizable(false);
+		super(padre, "Juego 1 - Flappy Tamagotchi", true);
+		this.idUsuario = idUsuario;
+		this.setResizable(false);
 
-	    PanelJuego panelJuego = new PanelJuego(380, 480, colorMascota);
-	    this.add(panelJuego);
-	    this.pack();
-	    this.setLocationRelativeTo(padre);
+		PanelJuego panelJuego = new PanelJuego(380, 480, colorMascota);
+		this.add(panelJuego);
+		this.pack();                       // la ventana se ajusta al tamaño del panel
+		this.setLocationRelativeTo(padre); // la centra sobre la ventana principal
 	}
 
-	public Juego1(JFrame padre, Color colorMascota) {
-	    this(padre, colorMascota, -1);
-	}
-
-	public Juego1(JFrame padre) {
-	    this(padre, new Color(255, 193, 7), -1);
-	}
-
-	public Juego1() {
-	    this(null, new Color(255, 193, 7), -1);
-	}
-	
-	private class PanelJuego extends JPanel implements ActionListener {
+	private class PanelJuego extends JPanel {
 		private static final long serialVersionUID = 1L;
 
 		private final int ancho;
 		private final int alto;
 		private Color colorMascota;
 
-		// Variables de la mascota
+		// posición y tamaño de la mascota
 		private int tamagotchiX = 60;
 		private int tamagotchiY = 200;
 		private int tamagotchiAncho = 25;
 		private int tamagotchiAlto = 25;
 
+		// la gravedad se suma a la velocidad en cada fotograma
 		private double velocidadY = 0;
 		private final double gravedad = 0.6;
-		private final double salto = -9.0;
+		private final double salto = -9.0; // negativa porque en pantalla la y crece hacia abajo
 
-		// Estados del juego
+		// estados de la partida
 		private boolean iniciado = false;
 		private boolean pausado = false;
 		private boolean gameOver = false;
 		private int puntuacion = 0;
 
-		// Botones superiores
 		private JButton btnPausa;
 		private JButton btnSalir;
 
-		// Estructura de tuberías
+		// cada tubería guarda su posición, tamaño y si ya la hemos pasado
 		private class Tubo {
 			int x;
 			int y;
 			int ancho = 55;
 			int alto = 400;
-			boolean esSuperior;
 			boolean superado = false;
 
-			Tubo(int x, int y, boolean esSuperior) {
+			Tubo(int x, int y) {
 				this.x = x;
 				this.y = y;
-				this.esSuperior = esSuperior;
 			}
 		}
 
@@ -104,29 +89,24 @@ public class Juego1 extends JDialog {
 		public PanelJuego(int ancho, int alto, Color colorMascota) {
 			this.ancho = ancho;
 			this.alto = alto;
-			this.colorMascota = (colorMascota != null) ? colorMascota : new Color(255, 193, 7);
+			this.colorMascota = (colorMascota != null) ? colorMascota : new Color(255, 193, 7);// si no me pasan color, uso el amarillo por defecto
 
 			this.setPreferredSize(new Dimension(ancho, alto));
 			this.setBackground(new Color(180, 225, 250));
-			this.setLayout(null);
-			this.setFocusable(true);
+			this.setLayout(null);    // coloco los botones a mano con setBounds
+			this.setFocusable(true); // necesario para que el panel reciba las teclas
 
 			tuberias = new ArrayList<>();
 
-			// --- Botón de Pausa ---
+			// botón de pausa
 			btnPausa = new JButton("||");
 			btnPausa.setFont(new Font("SansSerif", Font.BOLD, 12));
 			btnPausa.setBounds(ancho - 105, 10, 45, 30);
-			btnPausa.setMargin(new Insets(0, 0, 0, 0)); // Elimina margen interno para evitar "..."
-			btnPausa.setFocusable(false);
-			btnPausa.setCursor(new Cursor(Cursor.HAND_CURSOR));
-			btnPausa.setToolTipText("Pausar / Reanudar");
-
 			btnPausa.addActionListener(new ActionListener() {
 				@Override
 				public void actionPerformed(ActionEvent e) {
 					if (iniciado && !gameOver) {
-						pausado = !pausado;
+						pausado = !pausado; // invierte 
 						btnPausa.setText(pausado ? ">" : "||");
 						repaint();
 					}
@@ -134,20 +114,15 @@ public class Juego1 extends JDialog {
 			});
 			this.add(btnPausa);
 
-			// --- Botón de Salir ---
+			// botón de salir
 			btnSalir = new JButton("X");
 			btnSalir.setFont(new Font("SansSerif", Font.BOLD, 14));
 			btnSalir.setBounds(ancho - 55, 10, 45, 30);
-			btnSalir.setMargin(new Insets(0, 0, 0, 0)); // Elimina margen interno para evitar "..."
-			btnSalir.setFocusable(false);
-			btnSalir.setCursor(new Cursor(Cursor.HAND_CURSOR));
-			btnSalir.setToolTipText("Salir a la pantalla anterior");
-
 			btnSalir.addActionListener(new ActionListener() {
 				@Override
 				public void actionPerformed(ActionEvent e) {
-					if (!gameOver && puntuacion > 0) { //para que se actualice la felicidad
-						EstadoMascota.sumarFelicidadGastandoEnergia(puntuacion*5);
+					if (!gameOver && puntuacion > 0) {
+						EstadoMascota.sumarFelicidadGastandoEnergia(puntuacion * 5);
 					} else {
 						EstadoMascota.registrarActividadJuego();
 					}
@@ -158,7 +133,7 @@ public class Juego1 extends JDialog {
 			});
 			this.add(btnSalir);
 
-			// Controles por teclado (ESPACIO)
+			// control por teclado: espacio
 			this.addKeyListener(new KeyAdapter() {
 				@Override
 				public void keyPressed(KeyEvent e) {
@@ -175,9 +150,17 @@ public class Juego1 extends JDialog {
 				}
 			});
 
-			gameLoop = new Timer(16, this);
+			// timer principal: 16 ms = unas 60 veces por segundo
+			gameLoop = new Timer(16, new ActionListener() {
+				@Override
+				public void actionPerformed(ActionEvent e) {
+					mover();
+					repaint();
+				}
+			});
 			gameLoop.start();
 
+			// timer que crea tuberías cada 1,6 segundos
 			creadorTuberias = new Timer(1600, new ActionListener() {
 				@Override
 				public void actionPerformed(ActionEvent e) {
@@ -192,13 +175,15 @@ public class Juego1 extends JDialog {
 
 			int espacioHueco = 130;
 			int altoTuberia = 400;
-			int yHueco = 50 + (int) (Math.random() * 200);
+			int yHueco = 50 + (int) (Math.random() * 200); // hueco entre 50 y 250
 
-			tuberias.add(new Tubo(ancho, yHueco - altoTuberia, true));
-			tuberias.add(new Tubo(ancho, yHueco + espacioHueco, false));
+			// la de arriba termina justo en yHueco, la de abajo empieza en yHueco + 130
+			tuberias.add(new Tubo(ancho, yHueco - altoTuberia));
+			tuberias.add(new Tubo(ancho, yHueco + espacioHueco));
 		}
 
 		private void reiniciarJuego() {
+			// si la mascota no tiene fuerzas, no puede volver a jugar
 			if (EstadoMascota.getEnergia() <= 0 || EstadoMascota.getHambre() <= 0) {
 				gameLoop.stop();
 				creadorTuberias.stop();
@@ -210,7 +195,7 @@ public class Juego1 extends JDialog {
 				Juego1.this.dispose();
 				return;
 			}
-			
+
 			tamagotchiY = 200;
 			velocidadY = 0;
 			tuberias.clear();
@@ -222,53 +207,43 @@ public class Juego1 extends JDialog {
 		}
 
 		private void mover() {
-			// Si la partida no ha empezado, está en pausa o ya hemos perdido, no movemos nada
 			if (!iniciado || pausado || gameOver) return;
 
-			// Aplicamos la gravedad para que el Tamagotchi caiga cada vez más rápido
+			// la velocidad aumenta y la posición cambia según la velocidad
 			velocidadY += gravedad;
-			// Actualizamos la posición vertical según su velocidad actual
 			tamagotchiY += velocidadY;
-			// Evitamos que se salga por arriba de la ventana (el mínimo de Y será 0)
-			tamagotchiY = Math.max(tamagotchiY, 0);
+			tamagotchiY = Math.max(tamagotchiY, 0); // no se sale por arriba
 
-			// Recorremos todas las tuberías activas en pantalla
 			for (int i = 0; i < tuberias.size(); i++) {
 				Tubo t = tuberias.get(i);
-				// Desplazamos cada tubería 3 píxeles hacia la izquierda
-				t.x -= 3;
+				t.x -= 3; // las tuberías vienen hacia nosotros
 
-				// Si aún no la habíamos contado y el personaje ya ha rebasado su borde derecho
-				if (!t.superado && tamagotchiX > t.x + t.ancho) {
-					t.superado = true; // La marcamos para no volver a sumarla en el siguiente frame
-					// Como se generan de dos en dos (superior e inferior), solo sumamos 1 punto con las pares
+				if (!t.superado && tamagotchiX > t.x + t.ancho) { // si ya la hemos pasado, sumamos punto (solo en las pares, una por pareja)
+					t.superado = true;
 					if (i % 2 == 0) {
 						puntuacion++;
 					}
 				}
 
-				// Comprobamos si choca contra esta tubería y nos aseguramos de que no hubiera perdido ya
-				if (colisiona(t) && !gameOver) {
-					gameOver = true;
-					// Transformamos los puntos conseguidos en felicidad (5 puntos por tubo superado)
-					EstadoMascota.sumarFelicidadGastandoEnergia(puntuacion*5);
-					if (idUsuario != -1) {
-					    gestorBD.guardarPuntuacion(idUsuario, "Juego 1", puntuacion);
-					}
+				if (colisiona(t) && !gameOver) { // choque con una tubería
+					perder();
 				}
 			}
 
-			// Comprobamos si toca el suelo (los últimos 15 píxeles inferiores) sin haber chocado antes con un tubo
-			if (tamagotchiY + tamagotchiAlto >= alto - 15 && !gameOver) {
-				gameOver = true;
-				EstadoMascota.sumarFelicidadGastandoEnergia(puntuacion*5);
-				if (idUsuario != -1) {
-				    gestorBD.guardarPuntuacion(idUsuario, "Juego 1", puntuacion);
-				}
+			if (tamagotchiY + tamagotchiAlto >= alto - 15 && !gameOver) { // choque con el suelo (los últimos 15 píxeles)
+				perder();
 			}
 		}
-		
-		private boolean colisiona(Tubo t) {
+
+		private void perder() { // todo lo que pasa al perder, en un solo sitio
+			gameOver = true;
+			EstadoMascota.sumarFelicidadGastandoEnergia(puntuacion * 5);
+			if (idUsuario != -1) {
+				gestorBD.guardarPuntuacion(idUsuario, "Juego 1", puntuacion);
+			}
+		}
+
+		private boolean colisiona(Tubo t) { // dos rectángulos se solapan si se solapan en x y también en y
 			int xMin = t.x - 4;
 			int xMax = t.x + t.ancho + 4;
 			return tamagotchiX < xMax &&
@@ -278,89 +253,60 @@ public class Juego1 extends JDialog {
 		}
 
 		@Override
-		public void actionPerformed(ActionEvent e) {
-			mover();
-			repaint();
-		}
-
-		@Override
 		protected void paintComponent(Graphics g) {
-			super.paintComponent(g);
+			super.paintComponent(g); // limpia el fondo antes de dibujar
 			Graphics2D g2d = (Graphics2D) g;
-			g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-			// Colores tuberías
-			Color colorCuerpo = new Color(46, 125, 50);
-			Color colorReborde = new Color(67, 160, 71);
-			Color colorBordeOscuro = new Color(27, 94, 32);
-
+			// tuberías
 			for (Tubo t : tuberias) {
-				// Cuerpo
-				g2d.setColor(colorCuerpo);
+				g2d.setColor(new Color(46, 125, 50));
 				g2d.fillRect(t.x, t.y, t.ancho, t.alto);
-				g2d.setColor(colorBordeOscuro);
+				g2d.setColor(new Color(27, 94, 32));
 				g2d.drawRect(t.x, t.y, t.ancho, t.alto);
-
-				// Reborde / Cabeza de la tubería
-				int anchoReborde = t.ancho + 8;
-				int xReborde = t.x - 4;
-				int altoReborde = 22;
-				int yReborde = t.esSuperior ? (t.y + t.alto - altoReborde) : t.y;
-
-				g2d.setColor(colorReborde);
-				g2d.fillRoundRect(xReborde, yReborde, anchoReborde, altoReborde, 6, 6);
-				g2d.setColor(colorBordeOscuro);
-				g2d.drawRoundRect(xReborde, yReborde, anchoReborde, altoReborde, 6, 6);
 			}
 
-			// Suelo
+			// suelo
 			g2d.setColor(new Color(76, 175, 80));
 			g2d.fillRect(0, alto - 15, ancho, 15);
 
-			// Mascota con el color elegido
+			// mascota y su ojo
 			g2d.setColor(this.colorMascota);
 			g2d.fillOval(tamagotchiX, tamagotchiY, tamagotchiAncho, tamagotchiAlto);
-
-			// Ojo
 			g2d.setColor(Color.BLACK);
 			g2d.fillOval(tamagotchiX + 20, tamagotchiY + 8, 5, 5);
 
-			// Puntuación
+			// puntuación
 			g2d.setFont(new Font("SansSerif", Font.BOLD, 20));
 			g2d.setColor(Color.WHITE);
 			g2d.drawString("Puntos: " + puntuacion, 20, 35);
 
-			// Pantalla de Inicio
+			// pantalla de inicio
 			if (!iniciado) {
-				g2d.setColor(new Color(0, 0, 0, 140));
+				g2d.setColor(new Color(0, 0, 0, 140)); // negro semitransparente
 				g2d.fillRect(0, 0, ancho, alto);
-
 				g2d.setColor(Color.WHITE);
 				g2d.setFont(new Font("SansSerif", Font.BOLD, 20));
 				g2d.drawString("PULSA ESPACIO", ancho / 2 - 80, alto / 2 - 15);
 				g2d.setFont(new Font("SansSerif", Font.PLAIN, 16));
 				g2d.drawString("para empezar a jugar", ancho / 2 - 82, alto / 2 + 15);
 			}
-			// Pantalla de Pausa
+			// pantalla de pausa
 			else if (pausado) {
 				g2d.setColor(new Color(0, 0, 0, 140));
 				g2d.fillRect(0, 0, ancho, alto);
-
 				g2d.setColor(Color.WHITE);
 				g2d.setFont(new Font("SansSerif", Font.BOLD, 26));
 				g2d.drawString("PAUSA", ancho / 2 - 45, alto / 2 - 10);
 				g2d.setFont(new Font("SansSerif", Font.PLAIN, 14));
 				g2d.drawString("Haz clic en > para continuar", ancho / 2 - 95, alto / 2 + 25);
 			}
-			// Pantalla de Game Over
+			// pantalla de game over
 			else if (gameOver) {
 				g2d.setColor(new Color(0, 0, 0, 160));
 				g2d.fillRect(0, 0, ancho, alto);
-
 				g2d.setColor(Color.WHITE);
 				g2d.setFont(new Font("SansSerif", Font.BOLD, 26));
 				g2d.drawString("¡GAME OVER!", ancho / 2 - 85, alto / 2 - 20);
-
 				g2d.setFont(new Font("SansSerif", Font.PLAIN, 15));
 				g2d.drawString("Pulsa ESPACIO para reiniciar", ancho / 2 - 105, alto / 2 + 20);
 			}
