@@ -85,9 +85,9 @@ public class JuegosClase extends JFrame {
 		BotonRedondo btnJuego1 = new BotonRedondo("Flappy Bird", new Color(63, 143, 208), new Color(31, 92, 143));
 		BotonRedondo btnJuego2 = new BotonRedondo("Monedas", new Color(76, 175, 80), new Color(46, 125, 50));
 		BotonRedondo btnJuego3 = new BotonRedondo("Buscaminas", new Color(255, 193, 7), new Color(199, 145, 0));
-		BotonRedondo btnJuego4 = new BotonRedondo("TicTacToe", new Color(171, 71, 188), new Color(123, 31, 162));
-		BotonRedondo btnJuego5 = new BotonRedondo("Memory", new Color(239, 83, 80), new Color(183, 28, 28));
-		BotonRedondo btnJuego6 = new BotonRedondo("Sudoky", new Color(0, 172, 193), new Color(0, 121, 145));
+		BotonRedondo btnJuego4 = new BotonRedondo("Tres en Raya", new Color(171, 71, 188), new Color(123, 31, 162));
+		BotonRedondo btnJuego5 = new BotonRedondo("Memoria", new Color(239, 83, 80), new Color(183, 28, 28));
+		BotonRedondo btnJuego6 = new BotonRedondo("Sudoku", new Color(0, 172, 193), new Color(0, 121, 145));
 		BotonRedondo btnJuego7 = new BotonRedondo("Colores", new Color(255, 152, 0), new Color(200, 110, 0));
  
 

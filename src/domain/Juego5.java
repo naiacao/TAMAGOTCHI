@@ -1,66 +1,126 @@
 package domain;
 
-import java.util.ArrayList;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 
-import javax.swing.ImageIcon;
-import javax.swing.JButton;
+import javax.swing.BorderFactory;
 import javax.swing.JDialog;
+import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
-import db.GestorBD;
+public class Juego5 extends JDialog {
 
-//Juego 5: Memory -> Basado en el tutorial de YouTube "Code Memory Card Game in Java" (Kenny Yip Coding)
-//Partes del código corregidas y completadas con apoyo de ChatGPT
-
-
-public class Juego5 extends JDialog{
-	
+	/**
+	 * 
+	 */
 	private static final long serialVersionUID = 1L;
 	
-	//para la base de datos: guardar puntos del usuario
-	private int idUsuario;
-	private GestorBD gestorBD = new GestorBD();
+	private static int FILAS = 10;
+	private static int COLUMNAS = 10;
+	private static int MAX_MOVIMIENTOS = 10;
 	
-	//constantes del juego
-	private static final int FILAS = 4;
-	private static final int COLUMNAS = 5;
-	private static final int ANCHO_CARTA = 90;
-	private static final int ALTO_CARTA = 128;
-	
-	//nombres de los ficheros de imagen
-	private static final String[] LISTA_CARTAS = {
-			"Verde", "Rojo", "Rosa", "Mentoso", "Morado",
-			"Negro", "Naranja", "Azul", "Blanco", "Amarillo"
+	private static Color[] COLORES = {
+			Color.red,
+			Color.blue,
+			Color.green,
+			Color.yellow,
+			Color.pink
+			
 	};
 	
-	//componentes
-	private JLabel lblMensaje;
-	private JPanel panelTablero;
-	private JButton btnReiniciar;
-	private JButton btnSalir;
+	private static String[] NOMBRES = {
+			"Rojo", "Azul", "Verde", "Amarillo", "Rosa"
+	};
 	
-	//baraja de cartas
-	private ArrayList<Carta> baraja = new ArrayList<Carta>();
-	private ImageIcon iconoDorso;
+	private Color[][] tablero;
+	private boolean[][] visitado;
 	
-	//botones del tablero
-	private ArrayList<JButton> tablero = new ArrayList<JButton>();
+	private Color colorMascota;
+	private int movimientos = 0;
+	private int puntuacion = 0;
+	private boolean iniciado = false;
+	private boolean terminado = false;
+	private boolean victoria = false;
 	
-	//variables de la partida
-	private int errores;
-	private int parejasEncontradas;
-	private boolean terminado;
-	private boolean juegoListo;
-	private JButton carta1Seleccionada;
-	private JButton carta2Seleccionada;
-	
-	//clase interna: Carta
-	public static class Carta {
+	public Juego5(JFrame padre, Color colorMascota) {
+		super(padre, "Juego 5 - Flood-It Tamagotchi", true);
+	    this.colorMascota = colorMascota;
+
+	    this.setResizable(false);
+	    this.setLayout(new BorderLayout());
+	    
+	    crearBarraSuperior();
+	    crearPanelCentral();
+	    crearBarraInferior();
+	    inicializarTablero();
+	    
+	    this.addKeyListener(new KeyAdapter() {
+	    	public void keyPressed(KeyEvent e) {
+				if (e.getKeyCode() == KeyEvent.VK_SPACE) {
+					if (!iniciado) {
+						iniciado = true;
+						//volver a crear otro plano
+					} else if (terminado) {
+						//reiniciar juego
+					}
+				}
+			}
+		});
+	    this.setFocusable(true);
+	}
+
+	private void inicializarTablero() {
+		// TODO Auto-generated method stub
 		
 	}
-	
-	
-	
+
+	private void crearBarraInferior() {
+		// TODO Auto-generated method stub
+		
+	}
+
+	private void crearPanelCentral() {
+		// TODO Auto-generated method stub
+		
+	}
+
+	private void crearBarraSuperior() {
+		// TODO Auto-generated method stub
+		
+		JPanel panelArriba = new JPanel(new BorderLayout());
+		panelArriba.setBackground(colorMascota.pink);
+		panelArriba.setBorder(BorderFactory.createEmptyBorder(8,10,6,8));
+		
+		JPanel panelTextos = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 4));
+		panelTextos.setOpaque(false);
+
+		JLabel lblMovimientos = new JLabel("Movs: 0 / " + MAX_MOVIMIENTOS);
+		lblMovimientos.setForeground(Color.WHITE);
+		lblMovimientos.setFont(new Font("SansSerif", Font.BOLD, 15));
+
+		JLabel lblPuntos = new JLabel("Pts: 0");
+		lblPuntos.setForeground(new Color(255, 215, 0));
+		lblPuntos.setFont(new Font("SansSerif", Font.BOLD, 15));
+
+		panelTextos.add(lblMovimientos);
+		panelTextos.add(lblPuntos);
+
+		JPanel panelBotonesTop = new JPanel(new FlowLayout(FlowLayout.RIGHT, 5, 0));
+		panelBotonesTop.setOpaque(false);
+		
+		//crear boton reiniciar
+		
+		//crear boton salir
+		
+		
+		panelArriba.add(panelTextos, BorderLayout.CENTER);
+		this.add(panelArriba, BorderLayout.NORTH);
+		
+	}
 
 }
