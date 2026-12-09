@@ -262,7 +262,7 @@ public class Percha extends JFrame {
 	/** Vuelve a la pantalla principal. dispose() cierra SOLO esta ventana. */
     private void irAInicio() {
     		guardarEstado();
-    	    new Inicio(this.colorSeleccionado).setVisible(true);
+    	    new Inicio(idUsuario, this.colorSeleccionado).setVisible(true);
     	    this.dispose();
     	
     }

@@ -14,6 +14,7 @@ public class Main {
         // Creamos las tablas antes de iniciar el juego.
         gestorBD.crearTablas();
         
+        
         SwingUtilities.invokeLater(() -> {
             new PrimeraVentana().setVisible(true);
         });

@@ -68,7 +68,7 @@ public class GestorBD {
                 + "ID_MASCOTA INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + "ID_USUARIO INTEGER NOT NULL UNIQUE, "
                 + "COLOR_MASCOTA TEXT NOT NULL DEFAULT '#FFC107', "
-                + "GORRO TEXT, "
+                + "GORRO TEXT DEFAULT NULL, "
                 + "HAMBRE INTEGER NOT NULL DEFAULT 100 "
                 + "CHECK(HAMBRE BETWEEN 0 AND 100), "
                 + "ENERGIA INTEGER NOT NULL DEFAULT 100 "
@@ -221,11 +221,15 @@ public class GestorBD {
                 	// Recuperamos el gorro.
                 	String gorro = rs.getString("GORRO");
                 	
-                    // Recuperamos el color guardado.
-                    Color color = Color.decode(rs.getString("COLOR_MASCOTA"));
+                	// Claude para poder conseguir el color en hexadecimal de la mascota
+                	String hex = rs.getString("COLOR_MASCOTA");
+                    int r = Integer.parseInt(hex.substring(1, 3), 16);
+                    int g = Integer.parseInt(hex.substring(3, 5), 16);
+                    int b = Integer.parseInt(hex.substring(5, 7), 16);
+                    Color color = new Color(r, g, b);
 
-                    // Cargamos todos los valores en EstadoMascota.
                     EstadoMascota.setColor(color);
+                    EstadoMascota.setGorro(gorro);
                     EstadoMascota.setHambre(rs.getInt("HAMBRE"));
                     EstadoMascota.setEnergia(rs.getInt("ENERGIA"));
                     EstadoMascota.setFelicidad(rs.getInt("FELICIDAD"));
@@ -253,7 +257,7 @@ public class GestorBD {
 
             // Guardamos el color en formato hexadecimal.
             Color color = EstadoMascota.getColor();
-            String colorHex = String.format("#%06X", color.getRGB() & 0xFFFFFF);
+            String colorHex = String.format("#%06X", color.getRGB() & 0xFFFFFF);// ChatGPT para poner el color en hexadecimal
 
             ps.setString(1, colorHex);
             ps.setString(2, EstadoMascota.getGorro());
@@ -263,6 +267,10 @@ public class GestorBD {
             ps.setInt(6, idUsuario);
 
             ps.executeUpdate();
+            
+            if(ps.executeUpdate() != 1) {
+            	System.out.println("ERROR al actualizar");
+            }
 
         } catch (SQLException e) {
             logger.severe("Error al guardar la mascota: " + e.getMessage());
