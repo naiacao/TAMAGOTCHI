@@ -129,7 +129,7 @@ public class JuegosClase extends JFrame {
 		
 		// --- EVENTO JUEGO 5: colores ---
 		btnJuego7.addActionListener(e -> {
-			Juego5 dialog = new Juego5(JuegosClase.this, colorMascota);
+			Juego5 dialog = new Juego5(JuegosClase.this, colorMascota, idUsuario);
 			dialog.setVisible(true);
 		});
 

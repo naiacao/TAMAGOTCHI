@@ -16,12 +16,17 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
+import db.GestorBD;
+
 public class Juego5 extends JDialog {
 
 	/**
 	 * 
 	 */
 	private static final long serialVersionUID = 1L;
+	
+	private int idUsuario;
+	private GestorBD gestorBD = new GestorBD();
 	
 	private static int FILAS = 10;
 	private static int COLUMNAS = 10;
@@ -52,9 +57,10 @@ public class Juego5 extends JDialog {
 	private boolean terminado = false;
 	private boolean victoria = false;
 	
-	public Juego5(JFrame padre, Color colorMascota) {
+	public Juego5(JFrame padre, Color colorMascota, int idUsuario) {
 		super(padre, "Juego 5 - Colores", true);
 	    this.colorMascota = colorMascota;
+	    this.idUsuario = idUsuario;
 
 	    this.setSize(450, 500);                     // Da un tamaño visible a la ventana del juego
 	    this.setLocationRelativeTo(padre);
@@ -113,6 +119,7 @@ public class Juego5 extends JDialog {
 			}
 		}
 		movimientos = 0;
+		puntuacion = 0;
 		terminado = false;
 		victoria = false;
 		
@@ -140,9 +147,6 @@ public class Juego5 extends JDialog {
 		}
 		
 		this.add(panelInferior, BorderLayout.SOUTH);
-		
-		
-		
 	}
 
 	private void jugarTurno(Color nuevoColor) {
@@ -199,6 +203,7 @@ public class Juego5 extends JDialog {
 					terminado = true;
 					victoria = true;
 					puntuacion += (MAX_MOVIMIENTOS - movimientos + 1) * 10;
+					guardarPuntuacion();
 					JOptionPane.showMessageDialog(this, "¡Has ganado! Puntuación obtenida: " + puntuacion);
 					//si te quedas sin intentos, pierdes
 				} else if (movimientos >= MAX_MOVIMIENTOS) {
@@ -267,7 +272,12 @@ public class Juego5 extends JDialog {
 		panelArriba.add(panelBotonesArriba, BorderLayout.EAST);
 		
 		this.add(panelArriba, BorderLayout.NORTH);
-		
+	}
+	
+	private void guardarPuntuacion() {
+	    if (idUsuario != -1) {
+	        gestorBD.guardarPuntuacion(idUsuario, "Juego 5", puntuacion);
+	    }
 	}
 
 }
