@@ -18,6 +18,7 @@ import java.awt.event.WindowEvent;
 
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
+import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JLayeredPane;
@@ -65,6 +66,8 @@ public class Inicio extends JFrame {
 	private BotonRedondo btnjugar;
 	private BotonRedondo btndormir;
 	private BotonCircular btnmusica;
+	private BotonCircular btnwallpaper;
+
 
 	// CONSTRUCTOR 1: Inicio por defecto
 	public Inicio() {
@@ -147,7 +150,12 @@ public class Inicio extends JFrame {
 		globoSaludo.setOpaque(false);
 		imagenMascota.add(globoSaludo);
 
-		JPanel zonaMascota = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 5));
+		JLabel zonaMascota = new JLabel();
+		zonaMascota.setLayout(new FlowLayout(FlowLayout.CENTER, 0, 5));
+		zonaMascota.setOpaque(true);
+		zonaMascota.setHorizontalAlignment(SwingConstants.CENTER);
+		zonaMascota.setVerticalAlignment(SwingConstants.CENTER);
+
 		zonaMascota.add(imagenMascota);
 		panelTamagotchi.add(zonaMascota, BorderLayout.CENTER);
 
@@ -169,16 +177,19 @@ public class Inicio extends JFrame {
 		botonusuario.setToolTipText("Cambiar usuario");
 		BotonCircular botonranking = new BotonCircular("resources/images/fotos/COPA.png", 40);
 		botonranking.setToolTipText("Ranking");
+		BotonCircular botonWallpaper = new BotonCircular("resources/images/fotos/wallpaper.png", 30);
+		botonWallpaper.setToolTipText("Cambiar wallpaper");
 
 		//BotonDeMusica
 		btnmusica = new BotonCircular("resources/images/fotos/MUSICA.png", 30);
 		
 		btnmusica.setToolTipText("Volumen música");
 		
-		// Panel izquierdo: usuario + percha
+		// Panel izquierdo: usuario + percha + fondo
 		JPanel zonabotonIzq = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 5));
 		zonabotonIzq.add(botonusuario);
 		zonabotonIzq.add(botonpercha);
+		zonabotonIzq.add(botonWallpaper);
 		
 		// Panel derecho: ranking
 		JPanel zonabotonDer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 5, 5));
@@ -197,6 +208,92 @@ public class Inicio extends JFrame {
 		botonpercha.addActionListener(e -> iraPercha());
 		btnalimentar.addActionListener(e -> irAComida());
 		btnjugar.addActionListener(e -> irAJuegos());
+		
+		// Opciones de fondos
+		String[] fondos = {
+		    "Gris original",
+		    "Playa",
+		    "Ciudad",
+		    "Sala",
+		    "Atardecer"
+		};
+		
+		// Creamos el JComboBox
+		JComboBox<String> comboFondos = new JComboBox<>(fondos);
+		
+		// Listener del botón Wallpaper
+		botonWallpaper.addActionListener(e -> {
+
+		    int opcion = JOptionPane.showConfirmDialog(
+		        this,
+		        comboFondos,
+		        "Elige tu wallpaper",
+		        JOptionPane.OK_CANCEL_OPTION,
+		        JOptionPane.PLAIN_MESSAGE
+		    );
+
+		    if (opcion == JOptionPane.OK_OPTION) {
+
+		        String fondoSeleccionado = (String) comboFondos.getSelectedItem();
+
+		        switch (fondoSeleccionado) {
+
+		            case "Gris original":
+		                zonaMascota.setIcon(null);
+		                zonaMascota.setBackground(new Color(235, 235, 235));
+		                break;
+
+		            case "Playa":
+		            	Image imagen = new ImageIcon("resources/images/fondos/playa.png").getImage();
+
+		            	//Con ChatGPT, para que la imagen saliera centralizada
+		            	Image imagenEscalada = imagen.getScaledInstance(
+		            	    zonaMascota.getWidth(),
+		            	    zonaMascota.getHeight(),
+		            	    Image.SCALE_SMOOTH
+		            	);
+
+		            	zonaMascota.setIcon(new ImageIcon(imagenEscalada));
+		                break;
+
+		            case "Ciudad":
+		            	Image imagen2 = new ImageIcon("resources/images/fondos/ciudad.png").getImage();
+
+		            	Image imagenEscalada2 = imagen2.getScaledInstance(
+		            	    zonaMascota.getWidth(),
+		            	    zonaMascota.getHeight(),
+		            	    Image.SCALE_SMOOTH
+		            	);
+
+		            	zonaMascota.setIcon(new ImageIcon(imagenEscalada2));
+		                break;
+
+		            case "Sala":
+		            	Image imagen3 = new ImageIcon("resources/images/fondos/sala.png").getImage();
+
+		            	Image imagenEscalada3 = imagen3.getScaledInstance(
+		            	    zonaMascota.getWidth(),
+		            	    zonaMascota.getHeight(),
+		            	    Image.SCALE_SMOOTH
+		            	);
+
+		            	zonaMascota.setIcon(new ImageIcon(imagenEscalada3));
+		                break;
+
+		            case "Atardecer":
+		            	Image imagen4 = new ImageIcon("resources/images/fondos/atardecer.png").getImage();
+
+		            	Image imagenEscalada4 = imagen4.getScaledInstance(
+		            	    zonaMascota.getWidth(),
+		            	    zonaMascota.getHeight(),
+		            	    Image.SCALE_SMOOTH
+		            	);
+
+		            	zonaMascota.setIcon(new ImageIcon(imagenEscalada4));
+		                break;
+		        }
+		    }
+		});
 
 		panelCentro.add(panelTamagotchi, BorderLayout.CENTER);
 		panelCentro.add(panelInfo, BorderLayout.SOUTH);
