@@ -67,6 +67,7 @@ public class Juego1 extends JDialog {
 
 		private JButton btnPausa;
 		private JButton btnSalir;
+		private JButton btnAyuda;
 
 		// cada tubería guarda su posición, tamaño y si ya la hemos pasado
 		private class Tubo {
@@ -101,7 +102,7 @@ public class Juego1 extends JDialog {
 			// botón de pausa
 			btnPausa = new JButton("||");
 			btnPausa.setFont(new Font("SansSerif", Font.BOLD, 12));
-			btnPausa.setBounds(ancho - 105, 10, 45, 30);
+			btnPausa.setBounds(ancho - 155, 10, 45, 30);
 			btnPausa.addActionListener(new ActionListener() {
 				@Override
 				public void actionPerformed(ActionEvent e) {
@@ -132,6 +133,18 @@ public class Juego1 extends JDialog {
 				}
 			});
 			this.add(btnSalir);
+			// botón de ayuda
+			btnAyuda = new JButton("?");
+			btnAyuda.setFont(new Font("SansSerif", Font.BOLD, 14));
+			btnAyuda.setBounds(ancho - 105, 10, 45, 30);
+			btnAyuda.setFocusable(false); // así no le quita el foco al panel
+			btnAyuda.addActionListener(new ActionListener() {
+				@Override
+				public void actionPerformed(ActionEvent e) {
+					mostrarAyuda();
+				}
+			});
+			this.add(btnAyuda);
 
 			// control por teclado: espacio
 			this.addKeyListener(new KeyAdapter() {
@@ -169,7 +182,34 @@ public class Juego1 extends JDialog {
 			});
 			creadorTuberias.start();
 		}
+		private void mostrarAyuda() {
+			// si la partida está en marcha, la pausamos mientras se lee la ayuda
+			boolean estabaJugando = iniciado && !pausado && !gameOver;
+			if (estabaJugando) {
+				pausado = true;
+				btnPausa.setText(">");
+				repaint();
+				// TEXTO GENERADO CON IA GENERATIVA (CLAUDE, LE HE PEDIDO QUE ME ESRCIBA UN TEXTITO)
+			}String texto = "OBJETIVO\n"
+					+ "Pasa entre las tuberías sin chocar con ellas ni con el suelo.\n\n"
+					+ "CONTROLES\n"
+					+ "• ESPACIO: saltar (y empezar la partida).\n"
+					+ "• ||: pausar / reanudar.\n"
+					+ "• X: salir del juego.\n\n"
+					+ "PUNTUACIÓN\n"
+					+ "Ganas 1 punto por cada pareja de tuberías que superes.\n"
+					+ "Al terminar, tu mascota gana felicidad según los puntos,\n"
+					+ "pero gasta energía.\n\n"
+					+ "Si tu mascota no tiene energía o tiene demasiada hambre,\n"
+					+ "no podrá volver a jugar.";	
+			JOptionPane.showMessageDialog(
+							Juego1.this,
+							texto,
+							"Cómo jugar",
+							JOptionPane.INFORMATION_MESSAGE);
 
+					// devolvemos el foco al panel para que el espacio siga funcionando
+					this.requestFocusInWindow();}
 		private void generarTuberia() {
 			if (!iniciado || pausado || gameOver) return;
 

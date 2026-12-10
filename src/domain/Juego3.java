@@ -45,6 +45,7 @@ public class Juego3 extends JDialog {
 	private JPanel panelTablero;
 	private JButton btnReiniciar;
 	private JButton btnSalir;
+	private JButton btnAyuda;
 
 	//casillas
 	private Casilla[][] tablero = new Casilla[FILAS][COLUMNAS];
@@ -161,18 +162,22 @@ public class Juego3 extends JDialog {
 		principal.add(panelTablero, BorderLayout.CENTER);
 
 		//panel inferior botones
-		JPanel panelBotones = new JPanel(new GridLayout(1, 2, 10, 0));
+		JPanel panelBotones = new JPanel(new GridLayout(1, 3, 10, 0));
 		panelBotones.setOpaque(false);
 
+		btnAyuda = new JButton("?");
 		btnReiniciar = new JButton("Jugar otra vez");
 		btnSalir = new JButton("Salir");
 
+		btnAyuda.setCursor(new Cursor(Cursor.HAND_CURSOR));
 		btnReiniciar.setCursor(new Cursor(Cursor.HAND_CURSOR));
 		btnSalir.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
+		btnAyuda.addActionListener(e -> mostrarAyuda());
 		btnReiniciar.addActionListener(e -> reiniciarJuego());
 		btnSalir.addActionListener(e -> salir());
 
+		panelBotones.add(btnAyuda);
 		panelBotones.add(btnReiniciar);
 		panelBotones.add(btnSalir);
 
@@ -399,7 +404,31 @@ public class Juego3 extends JDialog {
 
 		empezarPartida();
 	}
+	private void mostrarAyuda() {
+		// TEXTO GENERADO CON IA GENERATIVA (CLAUDE, LE HE PEDIDO QUE ME ESRCIBA UN TEXTITO)
+		String texto = "OBJETIVO\n"
+				+ "Descubre todas las casillas que no tienen mina.\n"
+				+ "Hay " + NUM_MINAS + " minas escondidas en el tablero.\n\n"
+				+ "CONTROLES\n"
+				+ "• Clic izquierdo: descubrir una casilla.\n"
+				+ "• Clic derecho: poner o quitar una bandera (F)\n"
+				+ "  para marcar donde crees que hay una mina.\n\n"
+				+ "LOS NÚMEROS\n"
+				+ "Cada número indica cuántas minas hay en las 8 casillas\n"
+				+ "que rodean a esa casilla. Si no hay ninguna,\n"
+				+ "se descubren solas las casillas de alrededor.\n\n"
+				+ "PUNTUACIÓN\n"
+				+ "Si ganas, tu mascota gana más felicidad (15 puntos);\n"
+				+ "si pisas una mina, solo un poco (3). En ambos casos gasta energía.\n\n"
+				+ "Si tu mascota no tiene energía o tiene demasiada hambre,\n"
+				+ "no podrá volver a jugar.";
 
+		JOptionPane.showMessageDialog(
+				this,
+				texto,
+				"Cómo jugar",
+				JOptionPane.INFORMATION_MESSAGE);
+	}
 	//cierra la ventana
 	private void salir() {
 		if (!terminado) {

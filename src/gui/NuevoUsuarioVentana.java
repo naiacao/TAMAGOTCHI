@@ -4,6 +4,8 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.GridLayout;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 
 import javax.swing.BorderFactory;
 import javax.swing.JDialog;
@@ -65,7 +67,18 @@ public class NuevoUsuarioVentana extends JDialog{
 
 		botonCrear.addActionListener(e -> crearUsuario());
 		botonCancelar.addActionListener(e -> this.dispose());
-		
+		KeyAdapter intro = new KeyAdapter() {
+			@Override
+			public void keyPressed(KeyEvent e) {
+				if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+					crearUsuario();
+				}
+			}
+		};
+
+		zonaUsername.addKeyListener(intro);
+		zonaContraseña.addKeyListener(intro);
+		zonaRepetirContraseña.addKeyListener(intro);
 		panelPrincipal.add(panelCampos, BorderLayout.CENTER);
 		panelPrincipal.add(panelBotones, BorderLayout.SOUTH);
 		this.add(panelPrincipal);

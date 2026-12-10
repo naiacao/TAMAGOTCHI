@@ -45,6 +45,7 @@ public class Juego2 extends JDialog {
 	private JButton btnReiniciar;
 	private JButton btnSalir;
 	private JButton btnPista;
+	private JButton btnAyuda;
 
 
 	// Recibimos la ventana de juegos y el color de la mascota
@@ -83,17 +84,21 @@ public class Juego2 extends JDialog {
 			panelQuitar.add(botonesQuitar[i]);
 		}
 
-		JPanel panelOtros = new JPanel(new GridLayout(1, 3, 8, 0));
+		JPanel panelOtros = new JPanel(new GridLayout(1, 4, 8, 0));
 		panelOtros.setOpaque(false);
 		btnPista = new JButton("Pista");
+		btnAyuda = new JButton("?");
 		btnReiniciar = new JButton("Jugar otra vez");
 		btnSalir = new JButton("Salir");
+		btnAyuda.setCursor(new Cursor(Cursor.HAND_CURSOR));
 		btnReiniciar.setCursor(new Cursor(Cursor.HAND_CURSOR));
 		btnSalir.setCursor(new Cursor(Cursor.HAND_CURSOR));
 		btnPista.addActionListener(e -> darPista());
+		btnAyuda.addActionListener(e -> mostrarAyuda());
 		btnReiniciar.addActionListener(e -> reiniciarJuego());
 		btnSalir.addActionListener(e -> salir());
 		panelOtros.add(btnPista);
+		panelOtros.add(btnAyuda);
 		panelOtros.add(btnReiniciar);
 		panelOtros.add(btnSalir);
 
@@ -128,6 +133,27 @@ public class Juego2 extends JDialog {
 			}
 		}
 		lblMensaje.setText("Pista: quita lo que quieras, no te va a cambiar nada...");
+	}
+	private void mostrarAyuda() {
+		// TEXTO GENERADO CON IA GENERATIVA (CLAUDE, LE HE PEDIDO QUE ME ESRCIBA UN TEXTITO)
+		String texto = "OBJETIVO\n"
+				+ "Evita llevarte la última moneda: quien la coja, pierde.\n\n"
+				+ "CÓMO SE JUEGA\n"
+				+ "• Empiezas tú, y después te toca a la máquina.\n"
+				+ "• En tu turno puedes quitar 1, 2 o 3 monedas\n"
+				+ "  con los botones \"Quitar\".\n"
+				+ "• Las monedas quitadas se ven como huecos.\n\n"
+				+ "BOTONES\n"
+				+ "• Pista: te sugiere cuántas monedas quitar.\n"
+				+ "• Jugar otra vez: empieza una partida nueva\n"
+				+ "  (cuando termina la actual).\n"
+				+ "• Salir: cierra el juego.\n\n"
+				+ "PUNTUACIÓN\n"
+				+ "Si ganas, tu mascota gana más felicidad (15 puntos);\n"
+				+ "si pierdes, solo un poco (3). En ambos casos gasta energía.\n\n"
+				+ "Si tu mascota no tiene energía o tiene demasiada hambre,\n"
+				+ "no podrá volver a jugar.";
+		JOptionPane.showMessageDialog(this, texto, "Cómo jugar", JOptionPane.INFORMATION_MESSAGE);
 	}
 
 	// Constructores por defecto por si lo abro sin pasar parámetros

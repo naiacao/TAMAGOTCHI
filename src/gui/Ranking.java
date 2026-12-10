@@ -6,17 +6,24 @@ import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.util.List;
+import java.util.regex.Pattern;
 
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
+import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.RowFilter;
 import javax.swing.SwingConstants;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.TableRowSorter;
 
 import db.GestorBD;
 import domain.ModeloTablaRanking;
@@ -33,7 +40,7 @@ public class Ranking extends JDialog {
 		super(inicio, "Tamagochi - Ranking", true); // lo de true, hace que se bloquee la ventana principal, en este caso no nos dejaría usar
 		//la de inicio mientras  tenemos el ranking abierto.
 		this.setResizable(false);
-		this.setSize(400, 500);
+		this.setSize(400, 550);
 		this.setLocationRelativeTo(inicio);
         this.setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 		
@@ -63,6 +70,44 @@ public class Ranking extends JDialog {
 		
 		//Creación del ScrollPane
 		JScrollPane scrollPane = new JScrollPane(tabla);
+		JPanel panelBuscador = new JPanel(new BorderLayout(5, 5));
+		panelBuscador.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
+		
+		JLabel labelBuscar = new JLabel("Jugador: ");
+		JTextField campoBusqueda = new JTextField();
+		JButton botonBuscar = new JButton("Buscar");
+
+		panelBuscador.add(labelBuscar, BorderLayout.WEST);
+		panelBuscador.add(campoBusqueda, BorderLayout.CENTER);
+		panelBuscador.add(botonBuscar, BorderLayout.EAST);
+		panelTabla.add(panelBuscador, BorderLayout.NORTH);
+		// Sorter con filtro sobre la columna 1 (JUGADOR)
+		TableRowSorter<ModeloTablaRanking> sorter = new TableRowSorter<>((ModeloTablaRanking) tabla.getModel());
+		tabla.setRowSorter(sorter);
+
+		Runnable filtrar = () -> {
+			String texto = campoBusqueda.getText().trim();
+			if (texto.isEmpty()) {
+				sorter.setRowFilter(null); // sin filtro: se muestran todos
+			} else {
+				// (?i) = ignora mayúsculas/minúsculas; Pattern.quote evita problemas con caracteres especiales
+				sorter.setRowFilter(RowFilter.regexFilter("(?i)" + Pattern.quote(texto), 1));
+			}
+		};
+
+		// Botón y tecla Enter
+		botonBuscar.addActionListener(e -> filtrar.run());
+		campoBusqueda.addActionListener(e -> filtrar.run());
+
+		// Filtrado en tiempo real mientras se escribe
+		campoBusqueda.getDocument().addDocumentListener(new DocumentListener() {
+			@Override
+			public void insertUpdate(DocumentEvent e) { filtrar.run(); }
+			@Override
+			public void removeUpdate(DocumentEvent e) { filtrar.run(); }
+			@Override
+			public void changedUpdate(DocumentEvent e) { filtrar.run(); }
+		});
 		panelTabla.add(scrollPane, BorderLayout.CENTER);
 		
 		//Creación del renderizador

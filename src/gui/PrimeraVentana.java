@@ -8,6 +8,8 @@ import java.awt.GridLayout;
 import java.awt.Image;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 import java.awt.GridBagLayout;
 
 import javax.swing.BorderFactory;
@@ -193,7 +195,17 @@ public class PrimeraVentana extends JFrame {
 		};
 			
 		botonContinuar.addActionListener(listenerContinuar);
-		
+		KeyAdapter intro = new KeyAdapter() {
+			@Override
+			public void keyPressed(KeyEvent e) {
+				if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+					botonContinuar.doClick();
+				}
+			}
+		};
+
+		zonaUsername.addKeyListener(intro);
+		zonaContraseña.addKeyListener(intro);
 		botonNuevo.addActionListener(e -> new NuevoUsuarioVentana(PrimeraVentana.this).setVisible(true));
 		
 		//Añadir todos los paneles
