@@ -9,6 +9,8 @@ import java.awt.Graphics;
 import java.awt.GridLayout;
 import java.awt.Image;
 import java.awt.Insets;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -61,6 +63,15 @@ public class Juego6  extends JDialog{
 		this.setResizable(false);
 		this.setLocationRelativeTo(padre);
 		this.setLayout(new BorderLayout());
+		this.setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+		this.addWindowListener(new WindowAdapter() {
+			@Override
+			public void windowClosing(WindowEvent e) {
+				if (cronometro != null) {
+					cronometro.stop();
+				}
+			}
+		});
 	    this.gestorBD = new GestorBD();
 		this.gestorBD.crearTablas();
 		
@@ -370,14 +381,104 @@ public class Juego6  extends JDialog{
 	
 	private void mostrarCarta(int indice) {
 		// TODO Auto-generated method stub
+		Carta carta = cartasTablero.get(indice);
+		carta.setDescubierta(true);
+		
+		ImageIcon icono = new ImageIcon(carta.getRutaImagen());
+		Image bien = icono.getImage().getScaledInstance(65, 65, Image.SCALE_SMOOTH); //esta linea esta hecha con GEMINI, para que tenga las medidas correctas
+		
+		JButton btn = botonesCartas[indice];
+		btn.setBackground(Color.white);
+		btn.setText("");
+		btn.setIcon(new ImageIcon(bien));
+		
+		
 		
 	}
 
 
 	private void comprobarPareja() {
 		// TODO Auto-generated method stub
+		//comprobar si las dos cartas son iguales
+		Carta c1 = cartasTablero.get(primeraSeleccionada);
+		Carta c2 = cartasTablero.get(segundaSeleccionada);
+		
+		if(c1.getNombre().equals(c2.getNombre())) {
+			c1.setEmparejada(true);
+			c2.setEmparejada(true);
+			botonesCartas[primeraSeleccionada].setBackground(new Color(220, 245, 220));
+			botonesCartas[segundaSeleccionada].setBackground(new Color(220, 245, 220));
+			
+			primeraSeleccionada = -1;
+			segundaSeleccionada = -1;
+			bloqueado = false;
+			if(todasEmparejadasRecursivo(0)) {
+				finalizarPartida();
+			}
+		} else {
+			botonesCartas[primeraSeleccionada].setBackground(new Color(255, 210, 210));
+			botonesCartas[segundaSeleccionada].setBackground(new Color(255, 210, 210));
+			Timer espera = new Timer(700, e -> {
+				ocultarCarta(primeraSeleccionada);
+				ocultarCarta(segundaSeleccionada);
+				primeraSeleccionada = -1;
+				segundaSeleccionada = -1;
+				bloqueado = false;
+			});
+			espera.setRepeats(false);
+			espera.start();
+		}
+				
 		
 	}
+	
+	private void ocultarCarta(int indice) {
+		// TODO Auto-generated method stub
+		//darle la vuelta a al carta (ocultarla)
+		Carta carta = cartasTablero.get(indice);
+		carta.setDescubierta(false);
+		JButton btn = botonesCartas[indice];
+		btn.setIcon(null);
+		btn.setText("?");
+		btn.setBackground(colorMascota);
+		btn.setForeground(Color.white);
+		
+	}
+
+
+	private boolean todasEmparejadasRecursivo(int indice) {
+		// TODO Auto-generated method stub
+		//caso base
+		if(indice >= cartasTablero.size()) {
+			return true;
+		}
+		if(!cartasTablero.get(indice).isEmparejada()) {
+			return false;
+		}
+		return todasEmparejadasRecursivo(indice + 1);
+		
+	}
+
+
+	private void finalizarPartida() {
+		// TODO Auto-generated method stub
+		//tiempo, puntos, felicidad
+		if (cronometro != null) {
+			cronometro.stop();
+		}
+
+		int puntosPartida = Math.max(3, 25 - (segundos / 2));
+		puntuacionTotal += puntosPartida;
+		lblPuntos.setText("Pts: " + puntuacionTotal);
+
+		EstadoMascota.sumarFelicidadGastandoEnergia(15);
+
+		JOptionPane.showMessageDialog(
+				this, "¡Has completado el tablero en " + segundos + " segundos! \nPuntos ganados: +" + puntosPartida, "¡Victoria!", JOptionPane.INFORMATION_MESSAGE);
+	}
+
+
+	
 	
 
 }

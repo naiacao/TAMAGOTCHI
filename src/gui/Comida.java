@@ -3,17 +3,25 @@ package gui;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.GridLayout;
+import java.awt.Image;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollBar;
 import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
@@ -29,6 +37,24 @@ public class Comida extends JFrame {
 	
 	private int idUsuario;
 	private GestorBD gestorBD = new GestorBD();
+	
+	private String[][] alimentos = {
+			{"Pizza", "12", ""},
+			{"Brocoli", "30", ""},
+			{"Esparragos", "25", ""},
+			{"Hamburguesa", "7", ""},
+			{"Kebab", "1", ""},
+			{"Manzana", "10", ""},
+			{"Helado", "13", ""},
+			{"Platano", "15", ""},
+			{"Huevo", "20", ""},
+			{"Nachos", "2", ""},
+			{"Sandia", "20", ""},
+			{"Chocolate", "4", ""},
+			{"Cerveza", "3", ""},
+			{"Agua", "10", ""},
+			{"Zumo", "15", ""}
+	};
 
 	public Comida() {
 	    this(-1);
@@ -37,23 +63,7 @@ public class Comida extends JFrame {
 	public Comida(int idUsuario) {
 	    this.idUsuario = idUsuario;
 		// TODO Auto-generated constructor stub
-		String[][] alimentos = {
-				{"Pizza", "10", ""},
-				{"Brocoli", "30", ""},
-				{"Esparragos", "25", ""},
-				{"Hamburguesa", "10", ""},
-				{"Kebab", "5", ""},
-				{"Manzana", "10", ""},
-				{"Helado", "15", ""},
-				{"Platano", "15", ""},
-				{"Huevo", "20", ""},
-				{"Nachos", "5", ""},
-				{"Sandia", "20", ""},
-				{"Chocolate", "5", ""},
-				{"Cerveza", "5", ""},
-				{"Agua", "10", ""},
-				{"Zumo", "15", ""}
-		};
+		
 		
 		
 		//Añadir el menu
@@ -69,10 +79,19 @@ public class Comida extends JFrame {
 		
 		//parte arriba con muñeco
 		JPanel parteMuñeco = new JPanel(new BorderLayout());
-		JLabel imagenMascota = new JLabel ("", JLabel.CENTER); //Se puede poner swing constats tb que es lo mismo
+		JLabel imagenMascota = new JLabel ("", JLabel.CENTER); //Se puede poner swing constats tambien que es lo mismo
 		imagenMascota.setIcon(EstadoMascota.componerMascota(200, 200));
-		parteMuñeco.add(imagenMascota, BorderLayout.CENTER);
 		imagenMascota.setLayout(new BorderLayout());
+		parteMuñeco.add(imagenMascota, BorderLayout.CENTER);
+		
+		JPanel barraArriba = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+		barraArriba.setOpaque(false);
+		JButton btnCombinaciones = new JButton("Combinaciones exactas");
+		btnCombinaciones.setFocusable(false);
+		btnCombinaciones.addActionListener(e -> mostrarCombinacionesExactas());
+		barraArriba.add(btnCombinaciones);
+		parteMuñeco.add(barraArriba, BorderLayout.NORTH);
+		
 		
 		//comida en la boca
 		JPanel panelBoca = new JPanel(new GridLayout(1,3));
@@ -144,7 +163,6 @@ public class Comida extends JFrame {
 		        int puntos = Integer.parseInt(puntosComida); // Convierte "10" a int 10
 		        int nuevo = EstadoMascota.getHambre() + puntos; // hambre con tope de 100
 		        EstadoMascota.setHambre(Math.min(nuevo, 100));
-		        EstadoMascota.setHambre(EstadoMascota.getHambre() + puntos); // Suma los puntos a la mascota
 		        EstadoMascota.setEnergia(EstadoMascota.getEnergia() + puntos / 2);
 		        
 		        comidaBoca.setIcon(new ImageIcon(ftBien)); //poner la imagen en la boca
@@ -194,7 +212,120 @@ public class Comida extends JFrame {
 		this.setDefaultCloseOperation(EXIT_ON_CLOSE);
 	}
     
-    /** Guarda el estado actual de la mascota. */
+    private void mostrarCombinacionesExactas() {
+		// TODO Auto-generated method stub
+		int hambreActual = EstadoMascota.getHambre();
+		int hambreNecesario = 100 - hambreActual;
+		
+		if (hambreNecesario <= 0) {
+			JOptionPane.showMessageDialog(
+					this, "Tu mascota ya tiene el hambre al 100%.", "Llena",
+					JOptionPane.INFORMATION_MESSAGE);
+			return;
+		}
+		
+		List<List<String>> soluciones = new ArrayList<>();
+
+		//buscar combinaciones (sin alimentos repetidos) que sumen el ahmbre necesaria
+		buscarCombinacionesRecursivo(0, hambreNecesario, 4, new ArrayList<>(), soluciones);
+		
+		//como es una llamada recursiva, primero busca combinacines con pizza, luego con esparrago... va en orden. esta linea es para desordenar las combinaciones pocibles y que haya mas variedad
+		Collections.shuffle(soluciones);
+		
+		JDialog dialogo = new JDialog(this, "Combinaciones exactas", true);
+		dialogo.setSize(340, 380);
+		dialogo.setResizable(false);
+		dialogo.setLocationRelativeTo(this);
+		dialogo.setLayout(new BorderLayout(10, 10));
+		
+		JLabel lblInfo = new JLabel("Hambre actual: " + hambreActual + "/100   |   Necesitas: " + hambreNecesario + " puntos", JLabel.CENTER);
+		lblInfo.setFont(new Font("Arial", Font.BOLD, 12));
+		lblInfo.setBorder(BorderFactory.createEmptyBorder(10, 10, 0, 10));
+		
+		JPanel lista = new JPanel();
+		lista.setLayout(new BoxLayout(lista, BoxLayout.Y_AXIS));
+		lista.setBackground(Color.white);
+		lista.setBorder(BorderFactory.createEmptyBorder(10, 15, 10, 15));
+		
+		
+		if(soluciones.isEmpty()) {
+			JLabel vacio = new JLabel("No hay combinaciones de hasta 4 alimentos que sumen +" + hambreNecesario + " puntos");
+			lista.add(vacio);
+		} else {
+			int limite = Math.min(20, soluciones.size()); //solo salen 20 combinacines posibles
+			for(int i = 0; i < limite; i++) {
+				List<String> combinacion = soluciones.get(i);
+				
+				//linea donde pone opcion
+				JLabel opcion = new JLabel("-- OPCION " + (i+1) + " --");
+				opcion.setAlignmentX(LEFT_ALIGNMENT);
+				lista.add(opcion);
+				
+				//linea donde salen las imagenes de las combinaciones
+				JPanel fts = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
+				fts.setBackground(Color.white);
+				fts.setAlignmentX(LEFT_ALIGNMENT);
+				
+				
+				for(int j = 0; j<combinacion.size(); j++) {
+					String nombre = combinacion.get(j);
+					ImageIcon icono = new ImageIcon("resources/images/comida/" + nombre + ".png");
+					Image imagenBien = icono.getImage().getScaledInstance(32, 32, Image.SCALE_SMOOTH); //Esta linea la he hecho con GEMINI para poner la foto en el tamaño adecuado
+					
+					JLabel lblFoto = new JLabel(new ImageIcon(imagenBien));
+					lblFoto.setToolTipText(nombre);
+					fts.add(lblFoto);
+				}
+				lista.add(fts);
+			}
+			if(soluciones.size() > 20) {
+				JLabel lblMas = new JLabel("\n... y " + (soluciones.size() - 20) + " combinaciones mas!!");
+				lblMas.setAlignmentX(LEFT_ALIGNMENT);
+				lista.add(lblMas);
+			}
+		
+		}
+		
+		JScrollPane scroll = new JScrollPane(lista);
+		
+		JPanel panelCerrar = new JPanel(new FlowLayout(FlowLayout.CENTER));
+		JButton btnCerrar = new JButton("Cerrar");
+		btnCerrar.setFocusable(false);
+		btnCerrar.addActionListener(e -> dialogo.dispose());
+		panelCerrar.add(btnCerrar);
+
+		dialogo.add(lblInfo, BorderLayout.NORTH);
+		dialogo.add(scroll, BorderLayout.CENTER);
+		dialogo.add(panelCerrar, BorderLayout.SOUTH);
+		dialogo.setVisible(true);
+		
+	}
+
+	private void buscarCombinacionesRecursivo(int indice, int objetivo, int maxAlimentos, List<String> actual, List<List<String>> soluciones) {
+		// TODO Auto-generated method stub
+		//cao base (exito): con la combinacion, no tiene mas habmbre
+		if(objetivo == 0) {
+			soluciones.add(new ArrayList<>(actual));
+			return;
+		}
+		//caso base (fallo)
+		if(objetivo < 0 || indice >= alimentos.length || actual.size() >= maxAlimentos) {
+			return;
+		}
+		
+		//incluir el alimento actual, ya que los puntos que da es mas pequeño que el hambre necesario
+		String nombre = alimentos[indice][0];
+		int puntos = Integer.parseInt(alimentos[indice][1]);
+		actual.add(nombre);
+		buscarCombinacionesRecursivo(indice + 1, objetivo - puntos, maxAlimentos, actual, soluciones);
+		actual.remove(actual.size() - 1);
+		
+		//no incluir el alimento actual y pasar al siguiente
+		buscarCombinacionesRecursivo(indice + 1, objetivo, maxAlimentos, actual, soluciones);
+		
+	}
+
+	/** Guarda el estado actual de la mascota. */
     private void guardarEstado() {
         if (idUsuario != -1) {
             gestorBD.guardarMascota(idUsuario);
@@ -227,7 +358,7 @@ public class Comida extends JFrame {
 
         if (opcion == JOptionPane.YES_OPTION) {
         	guardarEstado();
-            System.exit(0);            // termina el proceso, no solo la ventana
+            System.exit(0); // termina el proceso, no solo la ventana
         }
     }
 	
