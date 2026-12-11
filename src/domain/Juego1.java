@@ -101,6 +101,7 @@ public class Juego1 extends JDialog {
 
 			// botón de pausa
 			btnPausa = new JButton("||");
+			btnPausa.setToolTipText("Pausar Juego");
 			btnPausa.setFont(new Font("SansSerif", Font.BOLD, 12));
 			btnPausa.setBounds(ancho - 155, 10, 45, 30);
 			btnPausa.addActionListener(new ActionListener() {
@@ -117,6 +118,7 @@ public class Juego1 extends JDialog {
 
 			// botón de salir
 			btnSalir = new JButton("X");
+			btnSalir.setToolTipText("Volver a los Juegos");
 			btnSalir.setFont(new Font("SansSerif", Font.BOLD, 14));
 			btnSalir.setBounds(ancho - 55, 10, 45, 30);
 			btnSalir.addActionListener(new ActionListener() {
@@ -135,6 +137,7 @@ public class Juego1 extends JDialog {
 			this.add(btnSalir);
 			// botón de ayuda
 			btnAyuda = new JButton("?");
+			btnAyuda.setToolTipText("Como se juega");
 			btnAyuda.setFont(new Font("SansSerif", Font.BOLD, 14));
 			btnAyuda.setBounds(ancho - 105, 10, 45, 30);
 			btnAyuda.setFocusable(false); // así no le quita el foco al panel

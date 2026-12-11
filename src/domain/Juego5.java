@@ -2,6 +2,7 @@ package domain;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
@@ -62,7 +63,7 @@ public class Juego5 extends JDialog {
 	    this.colorMascota = colorMascota;
 	    this.idUsuario = idUsuario;
 
-	    this.setSize(450, 500);                     // Da un tamaño visible a la ventana del juego
+	    this.setSize(450, 500); 
 	    this.setLocationRelativeTo(padre);
 	    this.setResizable(false);
 	    this.setLayout(new BorderLayout());
@@ -244,7 +245,7 @@ public class Juego5 extends JDialog {
 		JPanel panelTextos = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 4));
 		panelTextos.setOpaque(false);
 
-		lblMovimientos = new JLabel("Movs: 0 / " + MAX_MOVIMIENTOS);
+		lblMovimientos = new JLabel("Movimientos: 0 / " + MAX_MOVIMIENTOS);
 		lblMovimientos.setForeground(Color.WHITE);
 		lblMovimientos.setFont(new Font("SansSerif", Font.BOLD, 15));
 
@@ -259,14 +260,26 @@ public class Juego5 extends JDialog {
 		panelBotonesArriba.setOpaque(false);
 		
 		//crear boton reiniciar
-		JButton btnReiniciar = new JButton("Reiniciar");
+		JButton btnReiniciar = new JButton("↻");
+		btnReiniciar.setCursor(new Cursor(Cursor.HAND_CURSOR));
+		btnReiniciar.setToolTipText("Reiniciar Juego");
 		btnReiniciar.addActionListener(e -> reiniciarJuego());
 		
 		//crear boton salir
-		JButton btnSalir = new JButton("Salir");
+		JButton btnSalir = new JButton("X");
+		btnSalir.setCursor(new Cursor(Cursor.HAND_CURSOR));
+		btnSalir.setToolTipText("Volver a los juegos");
 		btnSalir.addActionListener(e -> dispose());
 		
+		//crear boton ayuda
+		JButton btnAyuda = new JButton("?");
+		btnAyuda.setCursor(new Cursor(Cursor.HAND_CURSOR));
+		btnAyuda.setToolTipText("Como se juega");
+		btnAyuda.addActionListener(e -> mostrarAyuda());
+		
+		
 		panelBotonesArriba.add(btnReiniciar);
+		panelBotonesArriba.add(btnAyuda);
 		panelBotonesArriba.add(btnSalir);
 		panelArriba.add(panelTextos, BorderLayout.CENTER);
 		panelArriba.add(panelBotonesArriba, BorderLayout.EAST);
@@ -274,6 +287,26 @@ public class Juego5 extends JDialog {
 		this.add(panelArriba, BorderLayout.NORTH);
 	}
 	
+	private void mostrarAyuda() {
+		// TODO Auto-generated method stub
+		// TEXTO GENERADO CON IA GENERATIVA (GEMINI, LE HE PEDIDO QUE ME ESRCIBA UN TEXTITO)
+		String texto = "OBJETIVO\n"
+				+ "Conquista todo el tablero dejando todas las casillas del mismo color\n"
+				+ "antes de quedarte sin movimientos (máximo 20).\n\n"
+				+ "CÓMO SE JUEGA\n"
+				+ "• El tablero empieza siempre desde la esquina superior izquierda.\n"
+				+ "• Pulsa los botones de colores de abajo para cambiar el color\n"
+				+ "  de tu zona y absorber las casillas vecinas del mismo color.\n"
+				+ "• Si pulsas el color que ya tiene la esquina, no gasta turno.\n\n"
+				+ "BOTONES\n"
+				+ "• ↻ (o ESPACIO al terminar): empieza una partida nueva.\n"
+				+ "• ?: muestra esta ayuda.\n"
+				+ "• X: cierra el juego.\n\n"
+				+ "PUNTUACIÓN\n"
+				+ "Si ganas, obtienes 10 puntos por cada movimiento que te haya sobrado.";
+		JOptionPane.showMessageDialog(this, texto, "Cómo jugar", JOptionPane.INFORMATION_MESSAGE);
+	}
+
 	private void guardarPuntuacion() {
 	    if (idUsuario != -1) {
 	        gestorBD.guardarPuntuacion(idUsuario, "Juego 5", puntuacion);

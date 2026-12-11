@@ -82,6 +82,7 @@ public class Juego4 extends JDialog {
 
 		// Botón para empezar otra ronda
 		JButton btnReiniciar = new JButton("↻");
+		btnReiniciar.setToolTipText("Reiniciar juego");
 		btnReiniciar.setFont(new Font("SansSerif", Font.BOLD, 15));
 		btnReiniciar.setPreferredSize(new Dimension(42, 30));
 		btnReiniciar.setMargin(new Insets(0, 0, 0, 0));
@@ -92,6 +93,7 @@ public class Juego4 extends JDialog {
 
 		// Botón X para salir (igual que en Juego 1, 2 y 3)
 		JButton btnSalir = new JButton("X");
+		btnSalir.setToolTipText("Volver a los juegos");
 		btnSalir.setFont(new Font("SansSerif", Font.BOLD, 14));
 		btnSalir.setPreferredSize(new Dimension(42, 30));
 		btnSalir.setMargin(new Insets(0, 0, 0, 0));
@@ -105,8 +107,15 @@ public class Juego4 extends JDialog {
 			EstadoMascota.registrarActividadJuego();
 			Juego4.this.dispose();
 		});
+		
+		//boton ayuda
+		JButton btnAyuda = new JButton("?");
+		btnAyuda.setCursor(new Cursor(Cursor.HAND_CURSOR));
+		btnAyuda.setToolTipText("Como se juega");
+		btnAyuda.addActionListener(e -> mostrarAyuda());
 
 		panelBotonesTop.add(btnReiniciar);
+		panelBotonesTop.add(btnAyuda);
 		panelBotonesTop.add(btnSalir);
 
 		textPanel.add(textLabel, BorderLayout.CENTER);
@@ -164,6 +173,31 @@ public class Juego4 extends JDialog {
 		});
 		timerRival.setRepeats(false);
 	}
+
+	private void mostrarAyuda() {
+		// TODO Auto-generated method stub
+		// TEXTO GENERADO CON IA GENERATIVA (GEMINI, LE HE PEDIDO QUE ME ESRCIBA UN TEXTITO)
+		String texto = "OBJETIVO\n"
+				+ "Consigue colocar tres fichas seguidas (X) en horizontal,\n"
+				+ "vertical o diagonal antes que el rival (O).\n\n"
+				+ "CÓMO SE JUEGA\n"
+				+ "• Tú juegas con la X (con el color de tu mascota) y empiezas la ronda.\n"
+				+ "• Haz clic en cualquier casilla vacía para colocar tu ficha.\n"
+				+ "• Después responde automáticamente el rival con la O.\n\n"
+				+ "BOTONES\n"
+				+ "• ↻: empieza una ronda nueva.\n"
+				+ "• ?: muestra esta ayuda.\n"
+				+ "• X: cierra el juego.\n\n"
+				+ "PUNTUACIÓN\n"
+				+ "• Si ganas: +15 puntos (y +15 de felicidad para tu mascota).\n"
+				+ "• Si empatas: 0 puntos (y +8 de felicidad).\n"
+				+ "• Si pierdes: +8 puntos (y +3 de felicidad).\n"
+				+ "En todos los casos gasta energía.\n\n"
+				+ "Si tu mascota no tiene energía o tiene demasiada hambre,\n"
+				+ "no podrá volver a jugar.";
+		JOptionPane.showMessageDialog(this, texto, "Cómo jugar", JOptionPane.INFORMATION_MESSAGE);
+	}
+	
 
 	public Juego4(JFrame padre, Color colorMascota) {
 	    this(padre, colorMascota, -1);

@@ -22,6 +22,7 @@ import domain.Juego2;
 import domain.Juego3;
 import domain.Juego4;
 import domain.Juego5;
+import domain.Juego6;
 
 // Mi pantalla del menú principal con la selección de los 4 minijuegos
 public class JuegosClase extends JFrame {
@@ -127,10 +128,19 @@ public class JuegosClase extends JFrame {
 			}
 		});
 		
-		// --- EVENTO JUEGO 5: colores ---
+		// --- EVENTO JUEGO 5: Colores ---
 		btnJuego7.addActionListener(e -> {
 			Juego5 dialog = new Juego5(JuegosClase.this, colorMascota, idUsuario);
 			dialog.setVisible(true);
+		});
+		
+		// --- EVENTO JUEGO 6: Memoria ---
+		btnJuego5.addActionListener(new ActionListener() {
+		    @Override
+		    public void actionPerformed(ActionEvent e) {
+		        Juego6 dialog = new Juego6(JuegosClase.this, colorMascota);
+		        dialog.setVisible(true);
+		    }
 		});
 
 

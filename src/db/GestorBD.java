@@ -96,6 +96,14 @@ public class GestorBD {
                 + "FECHA DATE NOT NULL DEFAULT CURRENT_TIMESTAMP, "
                 + "FOREIGN KEY(ID_MASCOTA) REFERENCES MASCOTA(ID_MASCOTA) ON DELETE CASCADE"
                 + ");";
+        
+        //Tabla cartas
+        String sqlCarta = "CREATE TABLE IF NOT EXISTS CARTA ("
+        		+ "ID_CARTA INTEGER PRIMARY KEY AUTOINCREMENT, "
+        		+ "TEMA TEXT NOT NULL, "
+        		+ "NOMBRE TEXT NOT NULL, "
+        		+ "RUTA_CARTA TEXT NOT NULL "
+        		+ ");";
     
         
         try (Connection con = conectar();
@@ -105,6 +113,8 @@ public class GestorBD {
             stmt.execute(sqlUsuario);
             stmt.execute(sqlMascota);
             stmt.execute(sqlPuntuacion);
+            stmt.execute(sqlCarta);
+            insertarCartasIniciales();
             
             boolean existeGorro = false;
 
@@ -128,7 +138,117 @@ public class GestorBD {
         }
     }
     
-    //Registrar un usuario y crear su mascota (true = se ha registrado correctamente)
+    // los temas de las cartas
+    public void insertarCartasIniciales() {
+		// TODO Auto-generated method stub
+    	
+    	String sqlComprobar = "SELECT COUNT(*) FROM CARTA";
+    	
+    	try (Connection con = conectar()) {
+    		try (PreparedStatement ps = con.prepareStatement(sqlComprobar)) {
+    			try(ResultSet rs = ps.executeQuery()) {
+    				if(rs.next() && rs.getInt(1) > 0) {
+    					return;
+    				}
+    			}
+    		}
+    		
+    		String[][] datos = {
+                    // Tema 1: Comida
+                    {"Comida", "Pizza", "resources/images/comida/Pizza.png"},
+                    {"Comida", "Brocoli", "resources/images/comida/Brocoli.png"},
+                    {"Comida", "Hamburguesa", "resources/images/comida/Hamburguesa.png"},
+                    {"Comida", "Manzana", "resources/images/comida/Manzana.png"},
+                    {"Comida", "Helado", "resources/images/comida/Helado.png"},
+                    {"Comida", "Sandia", "resources/images/comida/Sandia.png"},
+                    {"Comida", "Agua", "resources/images/comida/Agua.png"},
+                    {"Comida", "Cerveza", "resources/images/comida/Cerveza.png"},
+                    {"Comida", "Chocolate", "resources/images/comida/Chocolate.png"},
+                    {"Comida", "Zumo", "resources/images/comida/Zumo.png"},
+                    {"Comida", "Platano", "resources/images/comida/Platano.png"},
+                    {"Comida", "Esparragos", "resources/images/comida/Esparragos.png"},
+                    {"Comida", "Huevo", "resources/images/comida/Huevo.png"},
+                    {"Comida", "Nachos", "resources/images/comida/Nachos.png"},
+                    {"Comida", "Kebab", "resources/images/comida/Kebab.png"},
+
+                    // Tema 2: Gorros
+                    {"Gorros", "Gorro 1", "resources/images/gorros/gorro1.png"},
+                    {"Gorros", "Gorro 2", "resources/images/gorros/gorro2.png"},
+                    {"Gorros", "Gorro 3", "resources/images/gorros/gorro3.png"},
+                    {"Gorros", "Gorro 4", "resources/images/gorros/gorro4.png"},
+                    {"Gorros", "Gorro 5", "resources/images/gorros/gorro5.png"},
+                    {"Gorros", "Gorro 6", "resources/images/gorros/gorro6.png"},
+                    {"Gorros", "Gorro 7", "resources/images/gorros/gorro7.png"},
+                    {"Gorros", "Gorro 8", "resources/images/gorros/gorro8.png"},
+                    {"Gorros", "Gorro 9", "resources/images/gorros/gorro9.png"},
+
+                    // Tema 3: Mascotas
+                    {"Mascotas", "Rojo", "resources/images/fotos/Rojo.png"},
+                    {"Mascotas", "Azul", "resources/images/fotos/Azul.png"},
+                    {"Mascotas", "Verde", "resources/images/fotos/Verde.png"},
+                    {"Mascotas", "Amarillo", "resources/images/fotos/Amarillo.png"},
+                    {"Mascotas", "Morado", "resources/images/fotos/Morado.png"},
+                    {"Mascotas", "Rosa", "resources/images/fotos/Rosa.png"},
+                    {"Mascotas", "Blanco", "resources/images/fotos/Blanco.png"},
+                    {"Mascotas", "Mentoso", "resources/images/fotos/Mentoso.png"},
+                    {"Mascotas", "Naranja", "resources/images/fotos/Naranja.png"},
+                    {"Mascotas", "Negro", "resources/images/fotos/Negro.png"},
+                };
+    		
+    		String sqlInsertar = "INSERT INTO CARTA (TEMA, NOMBRE, RUTA_CARTA) VALUES (?, ?, ?)";
+    		con.setAutoCommit(false);
+    		
+    		try(PreparedStatement ps = con.prepareStatement(sqlInsertar)) {
+    			for (String[] fila : datos) {
+                    ps.setString(1, fila[0]);
+                    ps.setString(2, fila[1]);
+                    ps.setString(3, fila[2]);
+                    ps.executeUpdate();
+                }
+
+                con.commit();
+                
+    		} catch (SQLException e) {
+                con.rollback();
+                logger.warning("No se pudieron insertar las cartas iniciales: " + e.getMessage());
+            }
+
+        } catch (SQLException e) {
+            logger.severe("Error al conectar para insertar cartas: " + e.getMessage());
+        }
+    }
+    
+ // Conseguir todas las cartas de un tema
+    public List<String[]> obtenerCartasPorTema(String tema) {
+
+        List<String[]> cartas = new ArrayList<>();
+
+        String sql = "SELECT NOMBRE, RUTA_CARTA FROM CARTA WHERE TEMA = ?";
+
+        try (Connection con = conectar();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, tema);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                while (rs.next()) {
+                    String nombre = rs.getString("NOMBRE");
+                    String ruta = rs.getString("RUTA_CARTA");
+                    cartas.add(new String[]{nombre, ruta});
+                }
+            }
+
+        } catch (SQLException e) {
+            logger.severe("Error al obtener las cartas del tema: " + e.getMessage());
+        }
+
+        return cartas;
+    }
+    		
+
+
+	//Registrar un usuario y crear su mascota (true = se ha registrado correctamente)
     public boolean registrarUsuario(String username, String contrasena) {
 
         String sqlUsuario = "INSERT INTO USUARIO (USERNAME, CONTRASENA) VALUES (?, ?)";

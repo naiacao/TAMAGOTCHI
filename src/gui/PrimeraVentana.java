@@ -145,9 +145,12 @@ public class PrimeraVentana extends JFrame {
 		
 		//Creamos los botones
 		BotonRedondo botonSalir = new BotonRedondo("SALIR", new Color(255, 192, 203), new Color(230, 150, 170) );
+		botonSalir.setToolTipText("SALIR");
 		BotonRedondo botonContinuar = new BotonRedondo("CONTINUAR", new Color(173, 216, 230), new Color(135, 185, 210));
+		botonContinuar.setToolTipText("CONTINUAR");
 		BotonRedondo botonNuevo = new BotonRedondo("NUEVO USUARIO", new Color(200, 230, 200), new Color(150, 200, 150));
-
+		botonNuevo.setToolTipText("NUEVO USUARIO");
+		
 		panelBotones.add(botonContinuar);
 		panelBotones.add(botonNuevo);
 		panelBotones.add(botonSalir);

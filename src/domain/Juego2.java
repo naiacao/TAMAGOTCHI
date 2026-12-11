@@ -93,6 +93,10 @@ public class Juego2 extends JDialog {
 		btnAyuda.setCursor(new Cursor(Cursor.HAND_CURSOR));
 		btnReiniciar.setCursor(new Cursor(Cursor.HAND_CURSOR));
 		btnSalir.setCursor(new Cursor(Cursor.HAND_CURSOR));
+		btnPista.setToolTipText("Dar una pista para poder seguir");
+		btnAyuda.setToolTipText("Como se juega");
+		btnReiniciar.setToolTipText("Reiniciar juego");
+		btnSalir.setToolTipText("Volver a los juegos");
 		btnPista.addActionListener(e -> darPista());
 		btnAyuda.addActionListener(e -> mostrarAyuda());
 		btnReiniciar.addActionListener(e -> reiniciarJuego());
