@@ -1,7 +1,8 @@
 package db;
 
 import java.awt.Color;
-import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -10,7 +11,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.BooleanSupplier;
+import java.util.Properties;
 import java.util.logging.Logger;
 
 import domain.EstadoMascota;
@@ -19,61 +20,54 @@ import domain.Usuario;
 
 public class GestorBD {
 	
-	//En este ruta se guarda el archivo de la bd
-	private static final String SQLITE_FILE = "resources/db/tamagotchi.db";
-	//Conecta Java con SQL
-    protected static final String CONNECTION_STRING = "jdbc:sqlite:" + SQLITE_FILE;
+	// Los datos de conexión (url, user, password) se leen de conexion.properties
+	private static final Properties CONFIG = new Properties();
+	static {
+		try (FileInputStream in = new FileInputStream(
+				System.getProperty("tamagotchi.config", "conexion.properties"))) {
+			CONFIG.load(in);
+		} catch (IOException e) {
+			System.err.println("[DB] No se pudo leer conexion.properties: " + e.getMessage());
+		}
+	}
+
     // Logger para mostrar los errores
     private static Logger logger = Logger.getLogger(GestorBD.class.getName());
-    
+
+    // Solo la usan los métodos de los tests
+    private Connection conexion;
+
     public GestorBD() {
-        try {
-            conexion = conectar();   // usa el método conectar() de SQLite
-        } catch (SQLException e) {
-            System.out.println("Error al conectar: " + e.getMessage());
-        }
+        // ya no abrimos una conexión al crear el objeto
     }
 
-    
-    //Abre una conexión y activa las claves foráneas
+    // Abre una conexión con la base de datos compartida (PostgreSQL en Neon)
     private Connection conectar() throws SQLException {
-        Connection con = DriverManager.getConnection(CONNECTION_STRING);
+        return DriverManager.getConnection(
+                CONFIG.getProperty("url"),
+                CONFIG.getProperty("user"),
+                CONFIG.getProperty("password"));
+    }
 
-        try (Statement stmt = con.createStatement()) {
-            stmt.execute("PRAGMA foreign_keys = ON;");
+    private Connection getConexion() throws SQLException {
+        if (conexion == null || conexion.isClosed()) {
+            conexion = conectar();
         }
-
-        return con;
+        return conexion;
     }
 
     //Crear tablas necesarias
     public void crearTablas() {
-    	try {
-    		//Se crea lo que representa al archivo
-    		File dbFile = new File(SQLITE_FILE);
-    		
-    		//Se obtiene la carpeta que obtenga ese archivo
-    		File dir = dbFile.getParentFile();
-    		
-    		//Si esa carpeta no existe se crea
-    		if (dir != null && !dir.exists()) {
-    			dir.mkdirs();
-    		}
-    		
-    	} catch (Exception e) {
-    		System.err.format("[DB] Error al preparar el archivo de BBDD: %s\n", e.getMessage());
-    	}
-    	
     	//Tabla usuario
         String sqlUsuario = "CREATE TABLE IF NOT EXISTS USUARIO ("
-                + "ID_USUARIO INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "ID_USUARIO SERIAL PRIMARY KEY, "
                 + "USERNAME TEXT NOT NULL UNIQUE, "
                 + "CONTRASENA TEXT NOT NULL"
                 + ");";
         
         //Tabla mascota
         String sqlMascota = "CREATE TABLE IF NOT EXISTS MASCOTA ("
-                + "ID_MASCOTA INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "ID_MASCOTA SERIAL PRIMARY KEY, "
                 + "ID_USUARIO INTEGER NOT NULL UNIQUE, "
                 + "COLOR_MASCOTA TEXT NOT NULL DEFAULT '#FFC107', "
                 + "GORRO TEXT DEFAULT NULL, "
@@ -83,23 +77,23 @@ public class GestorBD {
                 + "CHECK(ENERGIA BETWEEN 0 AND 100), "
                 + "FELICIDAD INTEGER NOT NULL DEFAULT 0 "
                 + "CHECK(FELICIDAD BETWEEN 0 AND 100), "
-                + "FECHA_CREACION TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, "
+                + "FECHA_CREACION TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, "
                 + "FOREIGN KEY(ID_USUARIO) REFERENCES USUARIO(ID_USUARIO) ON DELETE CASCADE"
                 + ");";
         
         //Tabla puntuacion
         String sqlPuntuacion = "CREATE TABLE IF NOT EXISTS PUNTUACION ("
-                + "ID_PUNTUACION INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "ID_PUNTUACION SERIAL PRIMARY KEY, "
                 + "ID_MASCOTA INTEGER NOT NULL, "
                 + "JUEGO TEXT NOT NULL, "
                 + "PUNTOS INTEGER NOT NULL CHECK(PUNTOS >= 0), "
-                + "FECHA DATE NOT NULL DEFAULT CURRENT_TIMESTAMP, "
+                + "FECHA TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, "
                 + "FOREIGN KEY(ID_MASCOTA) REFERENCES MASCOTA(ID_MASCOTA) ON DELETE CASCADE"
                 + ");";
         
         //Tabla cartas
         String sqlCarta = "CREATE TABLE IF NOT EXISTS CARTA ("
-        		+ "ID_CARTA INTEGER PRIMARY KEY AUTOINCREMENT, "
+        		+ "ID_CARTA SERIAL PRIMARY KEY, "
         		+ "TEMA TEXT NOT NULL, "
         		+ "NOMBRE TEXT NOT NULL, "
         		+ "RUTA_CARTA TEXT NOT NULL "
@@ -116,23 +110,6 @@ public class GestorBD {
             stmt.execute(sqlCarta);
             insertarCartasIniciales();
             
-            boolean existeGorro = false;
-
-            try (ResultSet rs = stmt.executeQuery("PRAGMA table_info(MASCOTA)")) {
-                while (rs.next()) {
-                    if ("GORRO".equalsIgnoreCase(rs.getString("name"))) {
-                        existeGorro = true;
-                        break;
-                    }
-                }
-            }
-
-            // Si no existe, la añadimos a la tabla.
-            if (!existeGorro) {
-                stmt.execute("ALTER TABLE MASCOTA ADD COLUMN GORRO TEXT");
-            }
-
-                        
         } catch (SQLException e) {
             System.err.format("[DB] Error al crear tablas: %s\n", e.getMessage());
         }
@@ -434,7 +411,7 @@ public class GestorBD {
 
         List<Object[]> ranking = new ArrayList<>();
 
-        String sql = "SELECT U.USERNAME, SUM(P.PUNTOS) AS TOTAL "
+        String sql = "SELECT U.USERNAME, COALESCE(SUM(P.PUNTOS), 0) AS TOTAL "
                 + "FROM USUARIO U "
                 + "LEFT JOIN MASCOTA M ON U.ID_USUARIO = M.ID_USUARIO "
                 + "LEFT JOIN PUNTUACION P ON M.ID_MASCOTA = P.ID_MASCOTA "
@@ -486,10 +463,8 @@ public class GestorBD {
     
     // métodos para el JUnit Test
     // deja la tabla vacía (para el @BeforeEach / @AfterEach de los tests).    
-    private Connection conexion;
-   
     public void borrarTodos() {
-        try (Statement st = conexion.createStatement()) {
+        try (Statement st = getConexion().createStatement()) {
             st.executeUpdate("DELETE FROM PUNTUACION");
             st.executeUpdate("DELETE FROM MASCOTA");
             st.executeUpdate("DELETE FROM USUARIO");
@@ -511,7 +486,7 @@ public class GestorBD {
     public Mascota recuperarMascota(String nombre) {
         Mascota m = null;
         String sql = "SELECT USERNAME FROM USUARIO WHERE USERNAME = ?";
-        try (PreparedStatement ps = conexion.prepareStatement(sql)) {
+        try (PreparedStatement ps = getConexion().prepareStatement(sql)) {
             ps.setString(1, nombre);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
@@ -526,7 +501,7 @@ public class GestorBD {
 
     public void borrarMascota(String nombre) {
         String sql = "DELETE FROM USUARIO WHERE USERNAME = ?";
-        try (PreparedStatement ps = conexion.prepareStatement(sql)) {
+        try (PreparedStatement ps = getConexion().prepareStatement(sql)) {
             ps.setString(1, nombre);
             ps.executeUpdate();
         } catch (SQLException e) {
@@ -536,7 +511,7 @@ public class GestorBD {
 
     public boolean existeMascota(String nombre) {
         String sql = "SELECT COUNT(*) FROM USUARIO WHERE USERNAME = ?";
-        try (PreparedStatement ps = conexion.prepareStatement(sql)) {
+        try (PreparedStatement ps = getConexion().prepareStatement(sql)) {
             ps.setString(1, nombre);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
