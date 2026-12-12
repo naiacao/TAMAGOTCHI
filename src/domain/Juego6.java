@@ -40,6 +40,7 @@ public class Juego6  extends JDialog{
 	
 	private GestorBD gestorBD;
 	private Color colorMascota;
+	private int idUsuario;
 	private String temaSeleccionado = "Comida";
 	private int segundos = 0;
 	private int puntuacionTotal = 0;
@@ -55,10 +56,11 @@ public class Juego6  extends JDialog{
 	private Random random = new Random();
 	
 	
-	public Juego6(JFrame padre, Color colorMascota) {
+	public Juego6(JFrame padre, Color colorMascota, int idUsuario) {
 		// TODO Auto-generated constructor stub
 		super(padre, "Juego 6 - Memoria", true);
-	    this.colorMascota = colorMascota;
+		this.colorMascota = colorMascota;
+	    this.idUsuario = idUsuario;
 	    this.setSize(380, 480);
 		this.setResizable(false);
 		this.setLocationRelativeTo(padre);
@@ -458,7 +460,12 @@ public class Juego6  extends JDialog{
 		return todasEmparejadasRecursivo(indice + 1);
 		
 	}
-
+	
+	private void guardarPuntuacion(int puntos) {
+	    if (idUsuario != -1) {
+	        gestorBD.guardarPuntuacion(idUsuario, "Juego 6", puntos);
+	    }
+	}
 
 	private void finalizarPartida() {
 		// TODO Auto-generated method stub
@@ -470,6 +477,9 @@ public class Juego6  extends JDialog{
 		int puntosPartida = Math.max(3, 25 - (segundos / 2));
 		puntuacionTotal += puntosPartida;
 		lblPuntos.setText("Pts: " + puntuacionTotal);
+		
+		//Guardamos la puntuacion en la base de datos
+		guardarPuntuacion(puntosPartida);
 
 		EstadoMascota.sumarFelicidadGastandoEnergia(15);
 

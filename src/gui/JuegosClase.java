@@ -138,7 +138,7 @@ public class JuegosClase extends JFrame {
 		btnJuego5.addActionListener(new ActionListener() {
 		    @Override
 		    public void actionPerformed(ActionEvent e) {
-		        Juego6 dialog = new Juego6(JuegosClase.this, colorMascota);
+		        Juego6 dialog = new Juego6(JuegosClase.this, colorMascota, idUsuario);
 		        dialog.setVisible(true);
 		    }
 		});
