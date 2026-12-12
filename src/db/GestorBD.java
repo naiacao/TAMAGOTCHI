@@ -473,6 +473,7 @@ public class GestorBD {
         return usuarios;
     }
     
+    
     // métodos para el JUnit Test
     // deja la tabla vacía (para el @BeforeEach / @AfterEach de los tests).    
     public void borrarTodos() {

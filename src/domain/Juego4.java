@@ -48,6 +48,9 @@ public class Juego4 extends JDialog {
 	private boolean gameOver = false;
 	private int turns = 0;
 	private int victorias = 0;
+	
+	private boolean turnoJugador;
+	private boolean terminado;
 
 	private Timer timerRival;
 	private Random random = new Random();
@@ -404,4 +407,5 @@ public class Juego4 extends JDialog {
 		turns = 0;
 		textLabel.setText("Tu turno (X) | Victorias: " + victorias);
 	}
+	
 }
