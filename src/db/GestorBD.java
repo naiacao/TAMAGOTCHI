@@ -1,8 +1,11 @@
 package db;
 
 import java.awt.Color;
+import java.io.BufferedReader;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -23,11 +26,20 @@ public class GestorBD {
 	// Los datos de conexión (url, user, password) se leen de conexion.properties
 	private static final Properties CONFIG = new Properties();
 	static {
-		try (FileInputStream in = new FileInputStream(
-				System.getProperty("tamagotchi.config", "conexion.properties"))) {
+		try (BufferedReader in = new BufferedReader(new InputStreamReader(
+				new FileInputStream(System.getProperty("tamagotchi.config", "conexion.properties")),
+				StandardCharsets.UTF_8))) {
+			in.mark(1);
+			if (in.read() != 0xFEFF) { // si no hay BOM, volvemos al principio
+				in.reset();
+			}
 			CONFIG.load(in);
+			System.err.println("[DB] Claves leídas de conexion.properties: " + CONFIG.keySet());System.err.println("[DB] Claves leídas de conexion.properties: " + CONFIG.keySet());
 		} catch (IOException e) {
 			System.err.println("[DB] No se pudo leer conexion.properties: " + e.getMessage());
+		}
+		if (CONFIG.getProperty("url") == null) {
+			System.err.println("[DB] conexion.properties no tiene la línea 'url=...'");
 		}
 	}
 
