@@ -8,7 +8,9 @@ import java.awt.Font;
 import java.awt.GridLayout;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
@@ -171,17 +173,18 @@ public class Ranking extends JDialog {
 		this.add(panelPrincipal);
 	}
 
-	// Ordena la lista del ranking con Collections.sort según la opción elegida
+	//Ordena la lista del ranking con Collections.sort según la opción elegida(MAP)
+	//a cada opción del desplegable le corresponde su comparador
+	private Map<String, Comparator<Object[]>> comparadores = new HashMap<>();
+
 	private void ordenar(List<Object[]> lista, String criterio) {
-		if (criterio.equals("Nombre A-Z")) {
-			Collections.sort(lista, new NombreAscendente());
-		} else if (criterio.equals("Nombre Z-A")) {
-			Collections.sort(lista, new NombreDescendente());
-		} else if (criterio.equals("Más puntos")) {
-			Collections.sort(lista, new PuntosDescendente());
-		} else if (criterio.equals("Menos puntos")) {
-			Collections.sort(lista, new PuntosAscendente());
+		if (comparadores.isEmpty()) {
+			comparadores.put("Nombre A-Z", new NombreAscendente());
+			comparadores.put("Nombre Z-A", new NombreDescendente());
+			comparadores.put("Más puntos", new PuntosDescendente());
+			comparadores.put("Menos puntos", new PuntosAscendente());
 		}
+		Collections.sort(lista, comparadores.get(criterio));
 	}
 
 	// Recorre las filas de la tabla y selecciona la primera cuyo jugador contiene el texto
