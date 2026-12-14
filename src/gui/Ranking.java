@@ -3,14 +3,17 @@ package gui;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
-import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.GridLayout;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -33,7 +36,7 @@ public class Ranking extends JDialog {
 		super(inicio, "Tamagochi - Ranking", true); // lo de true, hace que se bloquee la ventana principal, en este caso no nos dejaría usar
 		// la de inicio mientras tenemos el ranking abierto.
 		this.setResizable(false);
-		this.setSize(400, 600);
+		this.setSize(400, 580);
 		this.setLocationRelativeTo(inicio);
 		this.setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
@@ -63,8 +66,10 @@ public class Ranking extends JDialog {
 
 		// Creación del ScrollPane
 		JScrollPane scrollPane = new JScrollPane(tabla);
+
+		// Primera línea: buscador
 		JPanel panelBuscador = new JPanel(new BorderLayout(5, 5));
-		panelBuscador.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
+		panelBuscador.setBorder(BorderFactory.createEmptyBorder(5, 5, 0, 5));
 
 		JLabel labelBuscar = new JLabel("Jugador: ");
 		JTextField campoBusqueda = new JTextField();
@@ -73,24 +78,35 @@ public class Ranking extends JDialog {
 		panelBuscador.add(labelBuscar, BorderLayout.WEST);
 		panelBuscador.add(campoBusqueda, BorderLayout.CENTER);
 		panelBuscador.add(botonBuscar, BorderLayout.EAST);
-		panelTabla.add(panelBuscador, BorderLayout.NORTH);
 
 		// Botón y tecla Enter: buscan el jugador y lo marcan en la tabla
 		botonBuscar.addActionListener(e -> buscarJugador(tabla, campoBusqueda.getText()));
 		campoBusqueda.addActionListener(e -> buscarJugador(tabla, campoBusqueda.getText()));
 
+		//desplegable para ordenar
+		JPanel panelOrden = new JPanel(new BorderLayout(5, 5));
+		panelOrden.setBorder(BorderFactory.createEmptyBorder(0, 5, 5, 5));
+
+		String[] criterios = { "Nombre A-Z", "Nombre Z-A", "Más puntos", "Menos puntos" };
+		JComboBox<String> comboOrden = new JComboBox<>(criterios);
+		comboOrden.setSelectedItem("Más puntos"); // la base de datos ya devuelve el ranking de más a menos puntos
+
+		// Al cambiar la opción, ordenamos la lista con Collections y volvemos a cargar la tabla
+		comboOrden.addActionListener(e -> {
+			ordenar(datosRanking, (String) comboOrden.getSelectedItem());
+			tabla.setModel(new ModeloTablaRanking(datosRanking));
+		});
+
+		panelOrden.add(new JLabel("Ordenar por: "), BorderLayout.WEST);
+		panelOrden.add(comboOrden, BorderLayout.CENTER);
+
+		// Las dos líneas juntas en la parte de arriba de la tabla
+		JPanel panelArriba = new JPanel(new GridLayout(2, 1));
+		panelArriba.add(panelBuscador);
+		panelArriba.add(panelOrden);
+
+		panelTabla.add(panelArriba, BorderLayout.NORTH);
 		panelTabla.add(scrollPane, BorderLayout.CENTER);
-
-		// Botón que abre la ventana de estadísticas (usa Collections sobre la lista del ranking)
-		JButton botonEstadisticas = new JButton("Estadísticas de jugadores");
-		botonEstadisticas.setCursor(new Cursor(Cursor.HAND_CURSOR));
-		botonEstadisticas.setToolTipText("Resumen, orden y jugador al azar");
-		botonEstadisticas.addActionListener(e -> new Estadisticas(this, datosRanking).setVisible(true));
-
-		JPanel panelEstadisticas = new JPanel(new BorderLayout());
-		panelEstadisticas.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
-		panelEstadisticas.add(botonEstadisticas, BorderLayout.CENTER);
-		panelTabla.add(panelEstadisticas, BorderLayout.SOUTH);
 
 		// Creación del renderizador
 		DefaultTableCellRenderer renderizador = new DefaultTableCellRenderer() {
@@ -155,6 +171,19 @@ public class Ranking extends JDialog {
 		this.add(panelPrincipal);
 	}
 
+	// Ordena la lista del ranking con Collections.sort según la opción elegida
+	private void ordenar(List<Object[]> lista, String criterio) {
+		if (criterio.equals("Nombre A-Z")) {
+			Collections.sort(lista, new NombreAscendente());
+		} else if (criterio.equals("Nombre Z-A")) {
+			Collections.sort(lista, new NombreDescendente());
+		} else if (criterio.equals("Más puntos")) {
+			Collections.sort(lista, new PuntosDescendente());
+		} else if (criterio.equals("Menos puntos")) {
+			Collections.sort(lista, new PuntosAscendente());
+		}
+	}
+
 	// Recorre las filas de la tabla y selecciona la primera cuyo jugador contiene el texto
 	private void buscarJugador(JTable tabla, String texto) {
 		texto = texto.trim().toLowerCase();
@@ -172,5 +201,45 @@ public class Ranking extends JDialog {
 			}
 		}
 		JOptionPane.showMessageDialog(this, "No se ha encontrado ningún jugador con ese nombre.");
+	}
+
+	// Comparadores 
+	// Cada fila del ranking es {String username, Integer total}
+	// compare devuelve negativo si "a" va antes que "b", positivo si va después y 0 si son iguales
+
+	private class NombreAscendente implements Comparator<Object[]> {
+		@Override
+		public int compare(Object[] a, Object[] b) {
+			String nombreA = (String) a[0];
+			String nombreB = (String) b[0];
+			return nombreA.compareToIgnoreCase(nombreB);
+		}
+	}
+
+	private class NombreDescendente implements Comparator<Object[]> {
+		@Override
+		public int compare(Object[] a, Object[] b) {
+			String nombreA = (String) a[0];
+			String nombreB = (String) b[0];
+			return nombreB.compareToIgnoreCase(nombreA);
+		}
+	}
+
+	private class PuntosAscendente implements Comparator<Object[]> {
+		@Override
+		public int compare(Object[] a, Object[] b) {
+			int puntosA = (int) a[1];
+			int puntosB = (int) b[1];
+			return puntosA - puntosB;
+		}
+	}
+
+	private class PuntosDescendente implements Comparator<Object[]> {
+		@Override
+		public int compare(Object[] a, Object[] b) {
+			int puntosA = (int) a[1];
+			int puntosB = (int) b[1];
+			return puntosB - puntosA;
+		}
 	}
 }
