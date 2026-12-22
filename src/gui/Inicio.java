@@ -48,6 +48,9 @@ public class Inicio extends JFrame {
 	// Guarda el color seleccionado de la mascota para aplicarlo aquí y enviarlo a la pantalla de juegos
 	private Color colorMascota;
 	
+	// Wallpaper seleccionado por el usuario.
+	private String wallpaperSeleccionado = "Gris original";
+	
 	// Objeto para conectar con la base de datos
 	private GestorBD gestorBD = new GestorBD();
 
@@ -66,8 +69,6 @@ public class Inicio extends JFrame {
 	private BotonRedondo btnjugar;
 	private BotonRedondo btndormir;
 	private BotonCircular btnmusica;
-	private BotonCircular btnwallpaper;
-
 
 	// CONSTRUCTOR 1: Inicio por defecto
 	public Inicio() {
@@ -89,6 +90,15 @@ public class Inicio extends JFrame {
 
 	    // Guardamos el identificador del usuario
 	    this.idUsuario = idUsuario;
+	    
+	 // Recuperamos el wallpaper del usuario desde la base de datos.
+	    if (idUsuario != -1) {
+	        wallpaperSeleccionado = gestorBD.cargarWallpaper(idUsuario);
+	        
+	        if (wallpaperSeleccionado == null || wallpaperSeleccionado.isEmpty()) {
+	            wallpaperSeleccionado = "Gris original";
+	        }
+	    }
 
 	    // Guardamos el color de la mascota
 	    this.colorMascota = (colorMascota != null)
@@ -139,10 +149,6 @@ public class Inicio extends JFrame {
 		imagenMascota.setOpaque(true);
 		imagenMascota.setBackground(new Color(235, 235, 235));
 		
-		imagenMascota = new JLabel("", SwingConstants.CENTER);
-		imagenMascota.setPreferredSize(new Dimension(200, 180));
-		imagenMascota.setOpaque(true);
-		imagenMascota.setBackground(new Color(235, 235, 235));
 
 		// Globo de texto encima de la mascota (como el ÑAM de Comida)
 		imagenMascota.setLayout(new FlowLayout(FlowLayout.LEFT, 5, 5));
@@ -158,7 +164,16 @@ public class Inicio extends JFrame {
 
 		zonaMascota.add(imagenMascota);
 		panelTamagotchi.add(zonaMascota, BorderLayout.CENTER);
+		// Aplicamos el wallpaper que tenía guardado el usuario.
+		//ChatGPT Así se aplicará el fondo cuando la zona tenga dimensiones y no antes.
+		zonaMascota.addComponentListener(new java.awt.event.ComponentAdapter() {
 
+		    @Override
+		    public void componentResized(java.awt.event.ComponentEvent e) {
+		        aplicarWallpaper(zonaMascota, wallpaperSeleccionado);
+		    }
+		});
+		
 		// Creación de botones
 		btnalimentar = new BotonRedondo("ALIMENTAR", new Color(76, 175, 80), new Color(46, 125, 50));
 		btnalimentar.setToolTipText("COMIDA");
@@ -218,12 +233,16 @@ public class Inicio extends JFrame {
 		    "Atardecer"
 		};
 		
-		// Creamos el JComboBox
-		JComboBox<String> comboFondos = new JComboBox<>(fondos);
 		
 		// Listener del botón Wallpaper
 		botonWallpaper.addActionListener(e -> {
 
+			// Creamos un selector con el fondo actual seleccionado.
+		    JComboBox<String> comboFondos = new JComboBox<>(fondos);
+		 // Seleccionamos automáticamente el último wallpaper utilizado.
+		    comboFondos.setSelectedItem(wallpaperSeleccionado);
+			
+		    //ChatGPT para mostrar una ventana para eleguir el wallpaper
 		    int opcion = JOptionPane.showConfirmDialog(
 		        this,
 		        comboFondos,
@@ -234,64 +253,17 @@ public class Inicio extends JFrame {
 
 		    if (opcion == JOptionPane.OK_OPTION) {
 
-		        String fondoSeleccionado = (String) comboFondos.getSelectedItem();
+		        // Recuperamos el fondo seleccionado.
+		        wallpaperSeleccionado = (String) comboFondos.getSelectedItem();
+		        
+		        aplicarWallpaper(zonaMascota, wallpaperSeleccionado);
 
-		        switch (fondoSeleccionado) {
 
-		            case "Gris original":
-		                zonaMascota.setIcon(null);
-		                zonaMascota.setBackground(new Color(235, 235, 235));
-		                break;
-
-		            case "Playa":
-		            	Image imagen = new ImageIcon("resources/images/fondos/playa.png").getImage();
-
-		            	//Con ChatGPT, para que la imagen saliera centralizada
-		            	Image imagenEscalada = imagen.getScaledInstance(
-		            	    zonaMascota.getWidth(),
-		            	    zonaMascota.getHeight(),
-		            	    Image.SCALE_SMOOTH
-		            	);
-
-		            	zonaMascota.setIcon(new ImageIcon(imagenEscalada));
-		                break;
-
-		            case "Ciudad":
-		            	Image imagen2 = new ImageIcon("resources/images/fondos/ciudad.png").getImage();
-
-		            	Image imagenEscalada2 = imagen2.getScaledInstance(
-		            	    zonaMascota.getWidth(),
-		            	    zonaMascota.getHeight(),
-		            	    Image.SCALE_SMOOTH
-		            	);
-
-		            	zonaMascota.setIcon(new ImageIcon(imagenEscalada2));
-		                break;
-
-		            case "Sala":
-		            	Image imagen3 = new ImageIcon("resources/images/fondos/sala.png").getImage();
-
-		            	Image imagenEscalada3 = imagen3.getScaledInstance(
-		            	    zonaMascota.getWidth(),
-		            	    zonaMascota.getHeight(),
-		            	    Image.SCALE_SMOOTH
-		            	);
-
-		            	zonaMascota.setIcon(new ImageIcon(imagenEscalada3));
-		                break;
-
-		            case "Atardecer":
-		            	Image imagen4 = new ImageIcon("resources/images/fondos/atardecer.png").getImage();
-
-		            	Image imagenEscalada4 = imagen4.getScaledInstance(
-		            	    zonaMascota.getWidth(),
-		            	    zonaMascota.getHeight(),
-		            	    Image.SCALE_SMOOTH
-		            	);
-
-		            	zonaMascota.setIcon(new ImageIcon(imagenEscalada4));
-		                break;
+		        // Guardamos el wallpaper en la base de datos.
+		        if (idUsuario != -1) {
+		            gestorBD.guardarWallpaper(idUsuario, wallpaperSeleccionado);
 		        }
+		        
 		    }
 		});
 
@@ -402,6 +374,8 @@ public class Inicio extends JFrame {
 	        EstadoMascota.setColor(colorMascota);
 	        // Guardamos los datos en la base de datos
 	        gestorBD.guardarMascota(idUsuario);
+	     // Guardamos también el wallpaper seleccionado.
+	        gestorBD.guardarWallpaper(idUsuario, wallpaperSeleccionado);
 	    }
 	}
 
@@ -435,6 +409,85 @@ public class Inicio extends JFrame {
 		}
 		imagenMascota.setIcon(icono);
 		imagenMascota.setText("");
+	}
+	
+	// Aplicar el wallpaper seleccionado.
+	private void aplicarWallpaper(JLabel zonaMascota, String fondo) {
+
+	    switch (fondo) {
+
+	        case "Gris original":
+	            zonaMascota.setIcon(null);
+	            zonaMascota.setBackground(new Color(235, 235, 235));
+	            break;
+
+	        case "Playa":
+	            ponerImagenFondo(zonaMascota, "resources/images/fondos/playa.png");
+	            break;
+
+	        case "Ciudad":
+	            ponerImagenFondo(zonaMascota, "resources/images/fondos/ciudad.png");
+	            break;
+
+	        case "Sala":
+	            ponerImagenFondo(zonaMascota, "resources/images/fondos/sala.png");
+	            break;
+
+	        case "Atardecer":
+	            ponerImagenFondo(zonaMascota, "resources/images/fondos/atardecer.png");
+	            break;
+
+	        default:
+	            zonaMascota.setIcon(null);
+	            zonaMascota.setBackground(new Color(235, 235, 235));
+	            break;
+	    }
+	}
+
+	// Cargar y adaptar la imagen al tamaño de la zona de la mascota.
+	private void ponerImagenFondo(JLabel zonaMascota, String ruta) {
+
+	    Image imagen = new ImageIcon(ruta).getImage();
+	    
+	    int ancho = zonaMascota.getWidth();
+	    int alto = zonaMascota.getHeight();
+	    
+	    // Comprobamos que la zona tenga dimensiones.
+	    if (ancho <= 0 || alto <= 0) {
+	        return;
+	    }
+	    if (imagen.getWidth(null) <= 0 || imagen.getHeight(null) <= 0) {
+	        return;
+	    }
+	    
+	    //Con Chatgpt para cambiar el tamaño de la imagen y se adapte a la zona (centralizada)
+	    // Calculamos el tamaño necesario para cubrir toda la zona.
+	    double escala = Math.max(
+	        (double) ancho / imagen.getWidth(null),
+	        (double) alto / imagen.getHeight(null)
+	    );
+
+	    int nuevoAncho = (int) (imagen.getWidth(null) * escala);
+	    int nuevoAlto = (int) (imagen.getHeight(null) * escala);
+
+	    // Creamos una imagen del tamaño exacto de la zona.
+	    BufferedImage fondo = new BufferedImage(
+	        ancho, alto, BufferedImage.TYPE_INT_ARGB
+	    );
+
+	    Graphics2D g = fondo.createGraphics();
+
+	    // Dibujamos la imagen escalada en el centro.
+	    int x = (ancho - nuevoAncho) / 2;
+	    int y = (alto - nuevoAlto) / 2;
+
+	    g.drawImage(imagen, x, y, nuevoAncho, nuevoAlto, null);
+	    g.dispose();
+
+	    // Colocamos el wallpaper.
+	    zonaMascota.setHorizontalAlignment(SwingConstants.CENTER);
+	    zonaMascota.setVerticalAlignment(SwingConstants.CENTER);
+	    zonaMascota.setIcon(new ImageIcon(fondo));
 	}
 
 	private JPanel crearFila(String texto, String rutaIcono, int valor, Color color, JProgressBar barra) {

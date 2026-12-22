@@ -77,6 +77,7 @@ public class GestorBD {
                 + "ID_USUARIO INTEGER NOT NULL UNIQUE, "
                 + "COLOR_MASCOTA TEXT NOT NULL DEFAULT '#FFC107', "
                 + "GORRO TEXT DEFAULT NULL, "
+                + "WALLPAPER TEXT DEFAULT 'Gris original', "
                 + "HAMBRE INTEGER NOT NULL DEFAULT 100 "
                 + "CHECK(HAMBRE BETWEEN 0 AND 100), "
                 + "ENERGIA INTEGER NOT NULL DEFAULT 100 "
@@ -116,6 +117,7 @@ public class GestorBD {
             stmt.execute(sqlCarta);
             insertarCartasIniciales();
             
+            //hacemos esto porque estas columnas las hemos metido mas tarde, entonces para que no haya problemas
             boolean existeGorro = false;
 
             try (ResultSet rs = stmt.executeQuery("PRAGMA table_info(MASCOTA)")) {
@@ -130,6 +132,23 @@ public class GestorBD {
             // Si no existe, la añadimos a la tabla.
             if (!existeGorro) {
                 stmt.execute("ALTER TABLE MASCOTA ADD COLUMN GORRO TEXT");
+            }
+            
+         // Comprobamos si existe la columna WALLPAPER.
+            boolean existeWallpaper = false;
+
+            try (ResultSet rs = stmt.executeQuery("PRAGMA table_info(MASCOTA)")) {
+                while (rs.next()) {
+                    if ("WALLPAPER".equalsIgnoreCase(rs.getString("name"))) {
+                        existeWallpaper = true;
+                        break;
+                    }
+                }
+            }
+
+            // Si no existe, la añadimos a la tabla.
+            if (!existeWallpaper) {
+                stmt.execute("ALTER TABLE MASCOTA ADD COLUMN WALLPAPER TEXT DEFAULT 'Gris original'");
             }
 
                         
@@ -404,6 +423,25 @@ public class GestorBD {
         }
     }
     
+    //Guardar el wallpaper seleccionado por el usuario.
+    public void guardarWallpaper(int idUsuario, String wallpaper) {
+
+        String sql = "UPDATE MASCOTA SET WALLPAPER = ? "
+                   + "WHERE ID_USUARIO = ?";
+
+        try (Connection con = conectar();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, wallpaper);
+            ps.setInt(2, idUsuario);
+
+            ps.executeUpdate();
+
+        } catch (SQLException e) {
+            logger.severe("Error al guardar el wallpaper: " + e.getMessage());
+        }
+    }
+    
     //Guardar puntos de una partida
     public void guardarPuntuacion(int idUsuario, String juego, int puntos) {
 
@@ -426,6 +464,34 @@ public class GestorBD {
         } catch (SQLException e) {
             logger.severe("Error al guardar la puntuación: " + e.getMessage());
         }
+    }
+    
+    //Recuperar el wallpaper guardado de un usuario.
+    public String cargarWallpaper(int idUsuario) {
+
+        String sql = "SELECT WALLPAPER FROM MASCOTA WHERE ID_USUARIO = ?";
+
+        try (Connection con = conectar();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, idUsuario);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                if (rs.next()) { //si ha encontrado algun resultado
+                	String wallpaper = rs.getString("WALLPAPER");
+
+                    if (wallpaper != null && !wallpaper.isEmpty()) {
+                        return wallpaper;
+                    }
+                }
+            }
+
+        } catch (SQLException e) {
+            logger.severe("Error al cargar el wallpaper: " + e.getMessage());
+        }
+
+        return "Gris original";
     }
     
     //Obtener el ranking con la suma de todos los puntos
