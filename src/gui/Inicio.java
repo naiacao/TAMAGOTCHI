@@ -4,12 +4,15 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.GridLayout;
 import java.awt.Image;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.List;
 import java.awt.Cursor;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -87,7 +90,10 @@ public class Inicio extends JFrame {
 
 	// CONSTRUCTOR 4: Recibe el identificador y el color
 	public Inicio(int idUsuario, Color colorMascota) {
+		this(idUsuario, colorMascota, new ArrayList<>());
+	}
 
+	public Inicio(int idUsuario, Color colorMascota, List<String> logrosNuevos) {
 	    // Guardamos el identificador del usuario
 	    this.idUsuario = idUsuario;
 	    
@@ -349,6 +355,12 @@ public class Inicio extends JFrame {
 		panelPrincipal.add(capas, BorderLayout.CENTER);
 		panelPrincipal.add(panelBotones, BorderLayout.SOUTH);
 		this.add(panelPrincipal);
+		
+		// Si hay logros nuevos, mostramos la notificación al abrir Inicio.
+		if (logrosNuevos != null && !logrosNuevos.isEmpty()) {
+		    SwingUtilities.invokeLater(() -> mostrarLogros(logrosNuevos));
+		}
+		
 		mostrarMascota();
 		hiloenergia.arrancarSiHaceFalta();
 		hilofelicidad.start();
@@ -366,6 +378,100 @@ public class Inicio extends JFrame {
 		}
 	}
 	
+	// Muestra una ventana por cada logro conseguido.
+	private void mostrarLogros(List<String> logrosNuevos) {
+
+	    for (String logro : logrosNuevos) {
+
+	        // Elegimos la imagen correspondiente al logro.
+	        String rutaImagen;
+	        String mensaje;
+
+	        switch (logro) {
+
+	            case "Bronce":
+	            	rutaImagen = "resources/images/medallas/bronce.png";
+	                mensaje = "Has conseguido 100 puntos.";
+	                break;
+
+	            case "Plata":
+	                rutaImagen = "resources/images/medallas/plata.png";
+	                mensaje = "Has conseguido 200 puntos.";
+	                break;
+
+	            case "Oro":
+	                rutaImagen = "resources/images/medallas/oro.png";
+	                mensaje = "Has conseguido 500 puntos.";
+	                break;
+
+	            case "Diamante":
+	                rutaImagen = "resources/images/medallas/diamante.png";
+	                mensaje = "Has conseguido 1000 puntos.";
+	                break;
+
+	            default:
+	                rutaImagen = "resources/images/medallas/bronce.png";
+	                mensaje = "¡Has conseguido un nuevo logro!";
+	                break;
+	        }
+
+	        // Panel principal de la ventana.
+	        JPanel panelLogro = new JPanel(new BorderLayout(15, 0));
+	        panelLogro.setBackground(Color.WHITE);
+
+	        // Tamaño de la ventana rectangular.
+	        panelLogro.setPreferredSize(new Dimension(350, 105));
+
+	        // Añadimos un pequeño margen.
+	        panelLogro.setBorder(
+	            BorderFactory.createEmptyBorder(10, 15, 10, 15)
+	        );
+
+	        // Cargamos la imagen de la medalla.
+	        ImageIcon iconoOriginal = new ImageIcon(rutaImagen);
+
+	        // Ajustamos el tamaño de la imagen CHATGPT
+	        Image imagen = iconoOriginal.getImage().getScaledInstance(
+	            75, 75, Image.SCALE_SMOOTH
+	        );
+
+	        JLabel medalla = new JLabel(new ImageIcon(imagen));
+
+	        // Colocamos la medalla a la izquierda.
+	        panelLogro.add(medalla, BorderLayout.WEST);
+
+	        // Panel que contiene los textos.
+	        JPanel panelTexto = new JPanel(new GridLayout(3, 1, 2, 2));
+	        panelTexto.setBackground(Color.WHITE);
+
+	        // Título.
+	        JLabel titulo = new JLabel("¡Nuevo logro desbloqueado!");
+	        titulo.setFont(new Font("Arial", Font.BOLD, 15));
+
+	        // Nombre del logro.
+	        JLabel nombre = new JLabel(logro);
+	        nombre.setFont(new Font("Arial", Font.BOLD, 17));
+
+	        // Mensaje.
+	        JLabel textoMensaje = new JLabel(mensaje);
+	        textoMensaje.setFont(new Font("Arial", Font.PLAIN, 12));
+
+	        panelTexto.add(titulo);
+	        panelTexto.add(nombre);
+	        panelTexto.add(textoMensaje);
+
+	        // Colocamos los textos a la derecha.
+	        panelLogro.add(panelTexto, BorderLayout.CENTER);
+
+	        // Mostramos la notificación.
+	        JOptionPane.showMessageDialog(
+	            this,
+	            panelLogro,
+	            "¡Has conseguido un nuevo logro!",
+	            JOptionPane.PLAIN_MESSAGE
+	        );
+	    }
+	}	
 	//Guarda el estado actual de la mascota en la base de datos
 	private void guardarEstado() {
 	    //Se comprueba que hay un usuario identificado
@@ -740,8 +846,6 @@ public class Inicio extends JFrame {
 						barrahambre.setValue(h);
 						barrahambre.setString(h + " / 100");
 						
-						
-
 						// Aviso solo en el momento en que la energía llega a 0
 						if (energiaAnterior > 0 && e == 0) {
 							JOptionPane.showMessageDialog(
@@ -755,6 +859,4 @@ public class Inicio extends JFrame {
 			}
 		}
 	}
-
-
 }

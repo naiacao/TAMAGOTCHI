@@ -6,6 +6,8 @@ import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.ArrayList;
+import java.util.List;
 
 import javax.swing.BorderFactory;
 import javax.swing.JFrame;
@@ -28,6 +30,12 @@ import domain.Juego6;
 public class JuegosClase extends JFrame {
 
 	private static final long serialVersionUID = 1L;
+	
+	// Gestor para consultar y guardar los logros en la base de datos.
+	private GestorBD gestorBD = new GestorBD();
+
+	// Lista donde guardaremos los logros que se acaban de conseguir.
+	private List<String> logrosNuevos = new ArrayList<>();
 
 	// Variable para guardar el color de la mascota que nos llega desde Inicio o Percha
 	private Color colorMascota;
@@ -98,6 +106,9 @@ public class JuegosClase extends JFrame {
 			public void actionPerformed(ActionEvent e) {
 				Juego1 dialog = new Juego1(JuegosClase.this, colorMascota, idUsuario);
 				dialog.setVisible(true);
+				
+				// Al cerrar el juego, comprobamos si hay logros nuevos.
+			    comprobarLogrosNuevos();
 			}
 		});
 
@@ -107,6 +118,9 @@ public class JuegosClase extends JFrame {
 			public void actionPerformed(ActionEvent e) {
 				Juego2 dialog = new Juego2(JuegosClase.this, colorMascota, idUsuario);
 				dialog.setVisible(true);
+				
+				// Al cerrar el juego, comprobamos si hay logros nuevos.
+			    comprobarLogrosNuevos();
 			}
 		});
 
@@ -116,6 +130,9 @@ public class JuegosClase extends JFrame {
 			public void actionPerformed(ActionEvent e) {
 				Juego3 dialog = new Juego3(JuegosClase.this, colorMascota, idUsuario);
 				dialog.setVisible(true);
+				
+				// Al cerrar el juego, comprobamos si hay logros nuevos.
+			    comprobarLogrosNuevos();
 			}
 		});
 
@@ -125,6 +142,9 @@ public class JuegosClase extends JFrame {
 			public void actionPerformed(ActionEvent e) {
 				Juego4 dialog = new Juego4(JuegosClase.this, colorMascota, idUsuario);
 				dialog.setVisible(true);
+				
+				// Al cerrar el juego, comprobamos si hay logros nuevos.
+			    comprobarLogrosNuevos();
 			}
 		});
 		
@@ -132,6 +152,9 @@ public class JuegosClase extends JFrame {
 		btnJuego7.addActionListener(e -> {
 			Juego5 dialog = new Juego5(JuegosClase.this, colorMascota, idUsuario);
 			dialog.setVisible(true);
+			
+			// Al cerrar el juego, comprobamos si hay logros nuevos.
+		    comprobarLogrosNuevos();
 		});
 		
 		// --- EVENTO JUEGO 6: Memoria ---
@@ -140,6 +163,9 @@ public class JuegosClase extends JFrame {
 		    public void actionPerformed(ActionEvent e) {
 		        Juego6 dialog = new Juego6(JuegosClase.this, colorMascota, idUsuario);
 		        dialog.setVisible(true);
+		        
+		     // Al cerrar el juego, comprobamos si hay logros nuevos.
+		        comprobarLogrosNuevos();
 		    }
 		});
 
@@ -169,7 +195,7 @@ public class JuegosClase extends JFrame {
 	        gestorBD.guardarMascota(idUsuario);
 	    }
 		
-		new Inicio(this.idUsuario, this.colorMascota).setVisible(true);
+		new Inicio(this.idUsuario, this.colorMascota, this.logrosNuevos).setVisible(true); //mandandole los logros nuevos
 		this.dispose();
 	}
 
@@ -196,5 +222,20 @@ public class JuegosClase extends JFrame {
             gestorBD.guardarMascota(idUsuario);
 			System.exit(0);
 		}
+	}
+	
+	// Comprueba si el usuario ha conseguido algún logro nuevo.
+	private void comprobarLogrosNuevos() {
+
+	    // Si no hay un usuario conectado, no hacemos nada.
+	    if (idUsuario == -1) {
+	        return;
+	    }
+
+	    // Comprueba los puntos y registra los logros nuevos en la base de datos.
+	    List<String> nuevos = gestorBD.registrarLogrosNuevos(idUsuario);
+
+	    // Añade los logros conseguidos a nuestra lista.
+	    logrosNuevos.addAll(nuevos);
 	}
 }

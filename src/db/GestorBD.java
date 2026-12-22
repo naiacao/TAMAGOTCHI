@@ -105,6 +105,16 @@ public class GestorBD {
         		+ "NOMBRE TEXT NOT NULL, "
         		+ "RUTA_CARTA TEXT NOT NULL "
         		+ ");";
+        
+     // Tabla para guardar los logros conseguidos por cada usuario.
+        String sqlLogro = "CREATE TABLE IF NOT EXISTS LOGRO_CONSEGUIDO ("
+                + "ID_LOGRO INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "ID_USUARIO INTEGER NOT NULL, "
+                + "NOMBRE_LOGRO TEXT NOT NULL, "
+                + "FECHA TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, "
+                + "UNIQUE(ID_USUARIO, NOMBRE_LOGRO), "
+                + "FOREIGN KEY(ID_USUARIO) REFERENCES USUARIO(ID_USUARIO) ON DELETE CASCADE"
+                + ");";
     
         
         try (Connection con = conectar();
@@ -115,6 +125,7 @@ public class GestorBD {
             stmt.execute(sqlMascota);
             stmt.execute(sqlPuntuacion);
             stmt.execute(sqlCarta);
+            stmt.execute(sqlLogro);
             insertarCartasIniciales();
             
             //hacemos esto porque estas columnas las hemos metido mas tarde, entonces para que no haya problemas
@@ -548,6 +559,77 @@ public class GestorBD {
         }
 
         return usuarios;
+    }
+    
+    // Obtener la puntuación total de un usuario sumando todas sus partidas.
+    public int obtenerPuntuacionTotal(int idUsuario) {
+
+        String sql = "SELECT SUM(P.PUNTOS) AS TOTAL "
+                + "FROM MASCOTA M "
+                + "LEFT JOIN PUNTUACION P ON M.ID_MASCOTA = P.ID_MASCOTA "
+                + "WHERE M.ID_USUARIO = ?";
+
+        try (Connection con = conectar();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, idUsuario);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                if (rs.next()) {
+                    return rs.getInt("TOTAL");
+                }
+            }
+
+        } catch (SQLException e) {
+            logger.severe("Error al obtener los puntos totales: "
+                    + e.getMessage());
+        }
+
+        return 0;
+    }
+    
+    // Comprueba y guarda los logros nuevos de un usuario.
+    public List<String> registrarLogrosNuevos(int idUsuario) {
+
+        List<String> logrosNuevos = new ArrayList<>();
+
+        // Si no hay ningún usuario conectado, no hacemos nada.
+        if (idUsuario == -1) {
+            return logrosNuevos;
+        }
+
+        // Obtenemos los puntos totales del usuario.
+        int puntos = obtenerPuntuacionTotal(idUsuario);
+
+        // Calculamos todos los logros que ha conseguido.
+        List<String> logrosConseguidos = domain.Logro.obtenerLogros(puntos);
+
+        // Guardamos únicamente los logros que todavía no estaban registrados.
+        String sql = "INSERT OR IGNORE INTO LOGRO_CONSEGUIDO "
+                + "(ID_USUARIO, NOMBRE_LOGRO) VALUES (?, ?)";
+
+        try (Connection con = conectar();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            for (String logro : logrosConseguidos) {
+
+                ps.setInt(1, idUsuario);
+                ps.setString(2, logro);
+
+                // Si devuelve 1, significa que se ha insertado un logro nuevo.
+                int filas = ps.executeUpdate();
+
+                if (filas == 1) {
+                    logrosNuevos.add(logro);
+                }
+            }
+
+        } catch (SQLException e) {
+            logger.severe("Error al registrar los logros: " + e.getMessage());
+        }
+
+        return logrosNuevos;
     }
     
     // métodos para el JUnit Test
