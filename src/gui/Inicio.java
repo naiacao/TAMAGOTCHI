@@ -386,34 +386,48 @@ public class Inicio extends JFrame {
 	        // Elegimos la imagen correspondiente al logro.
 	        String rutaImagen;
 	        String mensaje;
+	        Color colorMedalla;
+
 
 	        switch (logro) {
 
 	            case "Bronce":
 	            	rutaImagen = "resources/images/medallas/bronce.png";
 	                mensaje = "Has conseguido 100 puntos.";
+	                colorMedalla = new Color(166, 105, 65);
 	                break;
 
 	            case "Plata":
 	                rutaImagen = "resources/images/medallas/plata.png";
 	                mensaje = "Has conseguido 200 puntos.";
+	                colorMedalla = new Color(150, 150, 150);
 	                break;
 
 	            case "Oro":
 	                rutaImagen = "resources/images/medallas/oro.png";
 	                mensaje = "Has conseguido 500 puntos.";
+	                colorMedalla = new Color(190, 145, 30);
 	                break;
 
 	            case "Diamante":
 	                rutaImagen = "resources/images/medallas/diamante.png";
 	                mensaje = "Has conseguido 1000 puntos.";
+	                colorMedalla = new Color(35, 155, 190);
 	                break;
 
 	            default:
 	                rutaImagen = "resources/images/medallas/bronce.png";
 	                mensaje = "¡Has conseguido un nuevo logro!";
+	                colorMedalla = Color.GRAY;
 	                break;
 	        }
+	        
+	        // Panel exterior con el color de la medalla.
+	        JPanel panelExterior = new JPanel(new BorderLayout());
+	        panelExterior.setBackground(colorMedalla);
+	        panelExterior.setBorder(
+	            BorderFactory.createEmptyBorder(5, 5, 5, 5)
+	        );
 
 	        // Panel principal de la ventana.
 	        JPanel panelLogro = new JPanel(new BorderLayout(15, 0));
@@ -447,14 +461,17 @@ public class Inicio extends JFrame {
 	        // Título.
 	        JLabel titulo = new JLabel("¡Nuevo logro desbloqueado!");
 	        titulo.setFont(new Font("Arial", Font.BOLD, 15));
+	        titulo.setForeground(colorMedalla);
 
 	        // Nombre del logro.
 	        JLabel nombre = new JLabel(logro);
 	        nombre.setFont(new Font("Arial", Font.BOLD, 17));
+	        nombre.setForeground(colorMedalla);
 
 	        // Mensaje.
 	        JLabel textoMensaje = new JLabel(mensaje);
 	        textoMensaje.setFont(new Font("Arial", Font.PLAIN, 12));
+	        textoMensaje.setForeground(colorMedalla);
 
 	        panelTexto.add(titulo);
 	        panelTexto.add(nombre);
@@ -462,6 +479,9 @@ public class Inicio extends JFrame {
 
 	        // Colocamos los textos a la derecha.
 	        panelLogro.add(panelTexto, BorderLayout.CENTER);
+	        
+	        // Añadimos el panel blanco al panel exterior.
+	        panelExterior.add(panelLogro, BorderLayout.CENTER);
 
 	        // Mostramos la notificación.
 	        JOptionPane.showMessageDialog(
